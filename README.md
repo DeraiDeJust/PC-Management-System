@@ -477,21 +477,21 @@ Cafe-Management/
 
 ## 🖼️ Screenshots & Demo
 
-### Admin Interface
+### Admin Dashboard
 ![Admin Dashboard](docs/images/admin-dashboard.png)
-*Real-time client monitoring and control*
+*Real-time client monitoring, active session tracking, and system overview*
 
-### Client Lockscreen
-![Client Lockscreen](docs/images/lockscreen.png)
-*Animated user authentication interface*
+### User Management
+![User Management](docs/images/user-management.png)
+*Visitor account creation, demographic tracking, daily time quota, and login permissions*
 
-### Remote Control
+### Remote Control & Screen View
 ![Remote Control](docs/images/remote-control.png)
-*Live desktop sharing and control*
+*Live screen streaming controls and remote workstation commands*
 
-### User Dashboard
-![User Dashboard](docs/images/user-dashboard.png)
-*Session tracking and management*
+### Reports & Analytics
+![Reports and Analytics](docs/images/reports.png)
+*Usage analytics, system summaries, and PDF/Excel report exports*
 
 
 ## 🤝 Support & Contact
