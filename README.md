@@ -493,9 +493,6 @@ Cafe-Management/
 ![User Dashboard](docs/images/user-dashboard.png)
 *Session tracking and management*
 
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🤝 Support & Contact
 
@@ -504,9 +501,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Wiki**: Detailed documentation and guides
 - **Discussions**: Community support and Q&A
 
-### Contributors
-- **[@xAhmedAdel](https://github.com/xAhmedAdel)** - Project Owner & Lead Developer
-- **Contributors** - Thank you to all who contribute!
 
 ### Acknowledgments
 - **Microsoft** for .NET and ASP.NET Core
