@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishSingleFile>true</PublishSingleFile>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <SelfContained>true</SelfContained>
+    <AssemblyName>PMS.Watchdog</AssemblyName>
+    <Product>PC Management System Watchdog</Product>
+    <AssemblyTitle>PMS Watchdog (PC Management System)</AssemblyTitle>
+    <Description>PC Management System Watchdog Service</Description>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,2097 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lihat Layar - PC Management System Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --danger-color: #ef4444;
+            --warning-color: #f97316;
+            --success-color: #22c55e;
+            --info-color: #3b82f6;
+
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: rgba(79, 70, 229, 0.1);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary-color);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--header-height);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-title .breadcrumb {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .view-control-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            align-items: stretch;
+        }
+
+        .view-control-grid .card {
+            min-width: 0;
+            height: 100%;
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-info {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #ea580c;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        @keyframes alertShake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-8px); }
+            30%, 60%, 90% { transform: translateX(8px); }
+        }
+
+        .alert-shake {
+            animation: alertShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* Client Info */
+        .client-info {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .client-info h3 {
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .client-info p {
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .client-info strong {
+            color: var(--text-primary);
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-connected {
+            background-color: var(--success-color);
+        }
+
+        .status-disconnected {
+            background-color: var(--danger-color);
+        }
+
+        .status-connecting {
+            background-color: var(--warning-color);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        /* Screen Viewer */
+        .screen-viewer {
+            background: #000;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen-viewer canvas {
+            max-width: 100%;
+            max-height: 700px;
+            border-radius: 8px;
+            cursor: crosshair;
+        }
+
+        /* Screen Control Panel & Actions */
+        .screen-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .screen-actions .btn {
+            flex: 1 1 auto;
+            min-width: 140px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        /* Stream Settings Box */
+        .stream-settings-box {
+            margin-top: 1.25rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .stream-settings-title {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.025em;
+        }
+
+        .stream-settings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .stream-setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            min-width: 0;
+        }
+
+        .stream-setting-item label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stream-setting-item select {
+            width: 100%;
+            padding: 0.5rem 0.65rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            outline: none;
+            text-overflow: ellipsis;
+        }
+
+        .stream-setting-item select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+        }
+
+        /* Connection Status Pill */
+        .connection-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8125rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+        }
+
+        .connection-status-pill .status-label {
+            color: var(--text-tertiary);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .connection-status-pill #connection-status {
+            display: inline-flex;
+            align-items: center;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Screenshot Info */
+        .screenshot-info {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+        }
+
+        .screenshot-info-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem 1.25rem;
+            align-items: center;
+        }
+
+        .info-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+        }
+
+        .info-pill-label {
+            font-weight: 500;
+            color: var(--text-tertiary);
+        }
+
+        .info-pill-val {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Computer Commands Grid */
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+            height: 100%;
+            align-content: start;
+        }
+
+        .commands-grid .btn {
+            width: 100%;
+            justify-content: center;
+            white-space: nowrap;
+            min-height: 44px;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            border: 4px solid var(--bg-tertiary);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Fullscreen styles */
+        .fullscreen-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fullscreen-container.active {
+            display: flex;
+        }
+
+        .fullscreen-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .fullscreen-controls button {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .view-control-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.25rem 1rem;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .connection-status-pill {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .screen-actions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .screen-actions .btn {
+                width: 100%;
+                min-width: unset;
+                margin-bottom: 0;
+            }
+
+            .stream-settings-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .commands-grid {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .commands-grid .btn {
+                width: 100%;
+                margin-bottom: 0;
+            }
+
+            .screenshot-info-grid {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .screen-viewer {
+                min-height: 260px;
+            }
+
+            .view-control-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+                margin-bottom: 1.25rem;
+            }
+        }
+
+        /* Custom Confirmation Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 220ms ease, visibility 220ms ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-window {
+            width: 100%;
+            max-width: 460px;
+            background: var(--bg-secondary, #fff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 8px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.95) translateY(-10px);
+            transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-window {
+            transform: scale(1) translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            background: var(--bg-secondary, #fff);
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+        .modal-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .modal-close-btn:hover {
+            color: var(--danger-color, #ef4444);
+        }
+        .modal-body {
+            padding: 20px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .modal-confirm-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e0f2f1;
+            color: var(--primary-color, #0f766e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .modal-confirm-icon-wrap.warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .modal-confirm-icon-wrap.danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        body[data-theme="dark"] .modal-confirm-icon-wrap.warning {
+            background: #451a03;
+            color: #fbbf24;
+        }
+        body[data-theme="dark"] .modal-confirm-icon-wrap.danger {
+            background: #450a0a;
+            color: #f87171;
+        }
+        .modal-message-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.45;
+        }
+        .modal-message-desc {
+            margin: 5px 0 0;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-color, #e2e8f0);
+            background: var(--bg-tertiary, #f8fafc);
+        }
+    </style>
+    <link rel="stylesheet" href="./cafe-admin-theme.css?v=26">
+</head>
+<body>
+    <div class="admin-container">
+        <header class="brand-banner">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-desktop"></i></div>
+            <div class="brand-copy">
+                <strong>PC MANAGEMENT SYSTEM</strong>
+                <span>Perpustakaan Daerah Tuban</span>
+            </div>
+        </header>
+        <!-- Mobile Navigation Toggle -->
+        <button class="nav-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-desktop"></i>
+                    <span>PC Management</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="/admin/index.html" class="nav-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/admin/user-management.html" class="nav-item">
+                        <i class="fas fa-users"></i>
+                        <span>Users</span>
+                    </a>
+                    <a href="/admin/reports.html" class="nav-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Client Management</div>
+                    <a href="/admin/view-screen.html" class="nav-item active">
+                        <i class="fas fa-desktop"></i>
+                        <span>View Screen</span>
+                    </a>
+                    <a href="/admin/system-info.html" class="nav-item">
+                        <i class="fas fa-info-circle"></i>
+                        <span>System Info</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Tentang</div>
+                    <a href="/admin/about.html?v=1" class="nav-item" data-nav-key="about">
+                        <i class="fas fa-code-branch" aria-hidden="true"></i>
+                        <span>Tentang Proyek</span>
+                    </a>
+                </div>
+
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-title">
+                    <h1>Lihat Layar</h1>
+                    <div class="breadcrumb">Admin / Manajemen Klien / Lihat Layar</div>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="alert alert-danger" id="error-message" style="display: none;"></div>
+                <div class="alert alert-success" id="success-message" style="display: none;"></div>
+
+                <div class="client-info">
+                    <h3><i class="fas fa-info-circle"></i> Informasi Komputer</h3>
+                    <div class="form-group">
+                        <label for="clientSelect">Pilih Komputer</label>
+                        <select id="clientSelect" class="form-control" onchange="selectClient()">
+                            <option value="">Pilih komputer...</option>
+                        </select>
+                    </div>
+                    <div id="client-details">
+                        <p><strong>Pilih komputer untuk melihat status.</strong></p>
+                    </div>
+                </div>
+
+                <div class="view-control-grid">
+                    <div class="card screen-control-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-desktop"></i>
+                                Kontrol Tayangan Layar
+                            </h2>
+                            <div class="connection-status-pill">
+                                <span class="status-label">Status:</span>
+                                <span id="connection-status">
+                                    <span class="status-indicator status-disconnected"></span>
+                                    Terputus
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Main Action Buttons -->
+                        <div class="screen-actions">
+                            <button id="startCaptureBtn" onclick="startScreenCapture()" class="btn btn-primary">
+                                <i class="fas fa-play"></i>
+                                <span>Mulai Tayangan Langsung</span>
+                            </button>
+                            <button id="stopCaptureBtn" onclick="stopScreenCapture()" class="btn btn-danger" style="display: none;">
+                                <i class="fas fa-stop"></i>
+                                <span>Hentikan Tayangan Langsung</span>
+                            </button>
+                            <button onclick="takeScreenshot()" class="btn btn-info">
+                                <i class="fas fa-camera"></i>
+                                <span>Ambil Tangkapan Layar</span>
+                            </button>
+                            <button onclick="toggleFullscreen()" class="btn btn-secondary">
+                                <i class="fas fa-expand"></i>
+                                <span>Layar Penuh</span>
+                            </button>
+                        </div>
+
+                        <!-- Dedicated Stream Configuration Panel -->
+                        <div class="stream-settings-box">
+                            <div class="stream-settings-title">
+                                <i class="fas fa-sliders-h"></i>
+                                <span>Pengaturan Tayangan</span>
+                            </div>
+                            <div class="stream-settings-grid">
+                                <div class="stream-setting-item">
+                                    <label for="refreshInterval">
+                                        <i class="fas fa-tachometer-alt"></i> Frame Rate
+                                    </label>
+                                    <select id="refreshInterval" onchange="updateStreamSettings()">
+                                        <option value="5">5 FPS</option>
+                                        <option value="10">10 FPS</option>
+                                        <option value="15" selected>15 FPS (Halus)</option>
+                                        <option value="20">20 FPS (Sangat Halus)</option>
+                                        <option value="25">25 FPS (Ultra)</option>
+                                    </select>
+                                </div>
+                                <div class="stream-setting-item">
+                                    <label for="streamScale">
+                                        <i class="fas fa-compress-arrows-alt"></i> Skala Resolusi
+                                    </label>
+                                    <select id="streamScale" onchange="updateStreamSettings()">
+                                        <option value="0.5">50% (Hemat Bandwidth)</option>
+                                        <option value="0.75" selected>75% (Rekomendasi)</option>
+                                        <option value="1.0">100% (Asli Penuh)</option>
+                                    </select>
+                                </div>
+                                <div class="stream-setting-item">
+                                    <label for="streamQuality">
+                                        <i class="fas fa-image"></i> Kualitas
+                                    </label>
+                                    <select id="streamQuality" onchange="updateStreamSettings()">
+                                        <option value="45">Rendah (Cepat)</option>
+                                        <option value="60" selected>Sedang (Ideal)</option>
+                                        <option value="80">Tinggi (Jernih)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Screenshot Details Info -->
+                        <div class="screenshot-info" id="screenshot-info" style="display: none;">
+                            <div class="screenshot-info-grid">
+                                <div class="info-pill">
+                                    <span class="info-pill-label"><i class="far fa-clock"></i> Terakhir:</span>
+                                    <span class="info-pill-val" id="screenshot-time">Belum ada</span>
+                                </div>
+                                <div class="info-pill">
+                                    <span class="info-pill-label"><i class="fas fa-expand-arrows-alt"></i> Resolusi:</span>
+                                    <span class="info-pill-val" id="screenshot-resolution">N/A</span>
+                                </div>
+                                <div class="info-pill">
+                                    <span class="info-pill-label"><i class="fas fa-file-image"></i> Ukuran:</span>
+                                    <span class="info-pill-val" id="screenshot-size">N/A</span>
+                                </div>
+                                <div class="info-pill">
+                                    <span class="info-pill-label"><i class="fas fa-tachometer-alt"></i> FPS:</span>
+                                    <span class="info-pill-val" id="screenshot-fps">0.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card commands-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-terminal"></i>
+                                Perintah Komputer
+                            </h2>
+                        </div>
+                        <div class="commands-grid">
+                            <button onclick="sendClientCommand('lock')" class="btn btn-warning" title="Kunci layar komputer">
+                                <i class="fas fa-lock"></i>
+                                <span>Kunci Layar</span>
+                            </button>
+                            <button onclick="sendClientCommand('unlock')" class="btn btn-success" title="Buka kunci layar komputer">
+                                <i class="fas fa-unlock"></i>
+                                <span>Buka Kunci</span>
+                            </button>
+                            <button onclick="sendClientCommand('restart')" class="btn btn-info" title="Mulai ulang (restart) komputer klien">
+                                <i class="fas fa-redo"></i>
+                                <span>Restart Komputer</span>
+                            </button>
+                            <button onclick="sendClientCommand('shutdown')" class="btn btn-danger" title="Matikan (shutdown) komputer klien">
+                                <i class="fas fa-power-off"></i>
+                                <span>Matikan Komputer</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="screen-viewer" id="screenViewer">
+                    <div id="screenPlaceholder">
+                        Klik "Mulai Tayangan Langsung" untuk melihat layar komputer klien
+                    </div>
+                    <canvas id="screenCanvas" style="display: none;"></canvas>
+                    <div class="loading-spinner" id="loadingSpinner" style="display: none;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Fullscreen container -->
+    <div class="fullscreen-container" id="fullscreenContainer">
+        <div class="fullscreen-controls">
+            <button onclick="exitFullscreen()">✕ Keluar Layar Penuh</button>
+            <button onclick="takeScreenshot()">📸 Tangkapan Layar</button>
+        </div>
+        <canvas id="fullscreenCanvas"></canvas>
+    </div>
+
+    <!-- Confirmation Modal Window (Jendela Baru) -->
+    <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" hidden>
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3><i class="fas fa-circle-question" id="confirmModalHeaderIcon" style="color:var(--primary-color)"></i> <span id="confirmModalTitle">Konfirmasi Tindakan</span></h3>
+                <button class="modal-close-btn" type="button" id="confirmModalClose" aria-label="Tutup"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-confirm-icon-wrap" id="confirmModalIconWrap">
+                    <i class="fas fa-power-off" id="confirmModalBigIcon"></i>
+                </div>
+                <div>
+                    <div class="modal-message-title" id="confirmModalMessage">Apakah Anda yakin?</div>
+                    <p class="modal-message-desc" id="confirmModalDesc">Perintah ini akan dikirimkan langsung ke komputer client.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" id="confirmModalCancel">Batal</button>
+                <button class="btn btn-primary" type="button" id="confirmModalOk">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="./admin-shell.js?v=20"></script>
+    <script src="./admin-id.js?v=20"></script>
+    <script>
+        // Theme Management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const themeIcon = document.getElementById('themeIcon');
+            if (themeIcon) {
+                themeIcon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+        }
+
+        // Sidebar Management
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('active');
+            }
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const navToggle = document.querySelector('.nav-toggle');
+
+            if (window.innerWidth <= 1024 &&
+                sidebar && !sidebar.contains(event.target) &&
+                (!navToggle || !navToggle.contains(event.target)) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Initialize theme on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+        });
+
+        let clientId = null;
+        let isCapturing = false;
+        let screenRefreshInterval = null;
+        let currentFrameRate = 15;
+        let currentQuality = 60;
+        let currentScale = 0.75;
+        let isScreenshotRequestInFlight = false;
+        let frameArrivalTimes = [];
+        let lastScreenshotTime = null;
+        let screenHubConnection = null;
+        let clientsList = [];
+        let isRenderingFrame = false;
+        let pendingFrameBlob = null;
+        let activeObjectUrl = null;
+        let streamWatchdogTimer = null;
+        let lastFrameTimestamp = 0;
+
+        function startStreamWatchdog() {
+            stopStreamWatchdog();
+            lastFrameTimestamp = Date.now();
+            streamWatchdogTimer = setInterval(() => {
+                if (!isCapturing || !clientId) return;
+                const now = Date.now();
+                if (now - lastFrameTimestamp > 2500) {
+                    refreshScreen();
+                }
+            }, 2000);
+        }
+
+        function stopStreamWatchdog() {
+            if (streamWatchdogTimer) {
+                clearInterval(streamWatchdogTimer);
+                streamWatchdogTimer = null;
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            clientId = urlParams.get('clientId');
+
+            if (!clientId) {
+                document.getElementById('client-details').innerHTML = '<p>Pilih komputer untuk melihat status.</p>';
+            }
+
+            loadClientOptions();
+            if (clientId) loadClientInfo();
+
+            // Handle fullscreen exit with ESC key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && document.getElementById('fullscreenContainer').classList.contains('active')) {
+                    exitFullscreen();
+                }
+            });
+        });
+
+        async function loadClientOptions() {
+            const select = document.getElementById('clientSelect');
+            try {
+                const response = await fetch('/api/admin/clients');
+                if (!response.ok) throw new Error('Gagal memuat daftar komputer');
+
+                const clients = await response.json();
+                clientsList = clients || [];
+
+                // Urutkan komputer yang nyala (online) di urutan paling atas
+                clientsList.sort((a, b) => {
+                    if (a.isOnline !== b.isOnline) return b.isOnline ? 1 : -1;
+                    return (a.name || '').localeCompare(b.name || '');
+                });
+
+                select.innerHTML = '<option value="">Pilih komputer...</option>';
+                clientsList.forEach(client => {
+                    const option = document.createElement('option');
+                    option.value = client.id;
+                    option.textContent = `${client.name} (#${client.id}) - ${client.isOnline ? 'Online (Nyala)' : 'Offline (Mati)'}`;
+                    select.appendChild(option);
+                });
+
+                if (clientId) {
+                    select.value = clientId;
+                } else if (clientsList.length > 0) {
+                    const onlineClient = clientsList.find(c => c.isOnline) || clientsList[0];
+                    if (onlineClient) {
+                        clientId = String(onlineClient.id);
+                        select.value = clientId;
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('clientId', clientId);
+                        window.history.replaceState({}, '', url);
+                        loadClientInfo();
+                    }
+                }
+            } catch (error) {
+                showError('Gagal memuat daftar komputer: ' + error.message);
+            }
+        }
+
+        function selectClient() {
+            if (isCapturing) stopScreenCapture();
+
+            clientId = document.getElementById('clientSelect').value;
+            const url = new URL(window.location.href);
+            if (clientId) url.searchParams.set('clientId', clientId);
+            else url.searchParams.delete('clientId');
+            window.history.replaceState({}, '', url);
+
+            if (clientId) loadClientInfo();
+            else document.getElementById('client-details').innerHTML = '<p>Pilih komputer untuk melihat status.</p>';
+        }
+
+        async function loadClientInfo() {
+            try {
+                const response = await fetch(`/api/admin/clients/${clientId}`);
+                if (response.ok) {
+                    const client = await response.json();
+                    const cached = clientsList.find(c => String(c.id) === String(clientId));
+                    if (cached) Object.assign(cached, client);
+
+                    const lastSeenText = client.lastSeen
+                        ? new Date(client.lastSeen).toLocaleString('id-ID')
+                        : 'Belum pernah';
+
+                    document.getElementById('client-details').innerHTML = `
+                        <p><strong>ID Komputer:</strong> ${client.id}</p>
+                        <p><strong>Nama:</strong> ${client.name}</p>
+                        <p><strong>Alamat IP:</strong> ${client.ipAddress || 'N/A'}</p>
+                        <p><strong>Status:</strong>
+                            <span class="status-indicator ${client.isOnline ? 'status-connected' : 'status-disconnected'}"></span>
+                            ${client.isOnline ? 'Nyala (Online)' : 'Mati (Offline)'}
+                        </p>
+                        <p><strong>Terakhir Dilihat:</strong> ${lastSeenText}</p>
+                    `;
+                } else {
+                    throw new Error('Gagal memuat informasi komputer');
+                }
+            } catch (error) {
+                document.getElementById('client-details').innerHTML = `
+                    <p style="color: #dc3545;">Gagal memuat informasi komputer</p>
+                `;
+            }
+        }
+
+        function capitalizeFirst(text) {
+            if (!text) return '';
+            return text.charAt(0).toUpperCase() + text.slice(1);
+        }
+
+        async function validateClientForAction(actionName = 'tindakan ini', customOfflineMsg = null) {
+            if (!clientId) {
+                showError(`Silakan pilih komputer terlebih dahulu sebelum ${actionName}.`);
+                scrollToTop();
+                const select = document.getElementById('clientSelect');
+                if (select) {
+                    try {
+                        select.focus({ preventScroll: true });
+                    } catch (e) {
+                        // ignore focus error
+                    }
+                }
+                return null;
+            }
+
+            let client = clientsList.find(c => String(c.id) === String(clientId));
+            try {
+                const res = await fetch(`/api/admin/clients/${clientId}`);
+                if (res.ok) {
+                    const fetched = await res.json();
+                    if (client) Object.assign(client, fetched);
+                    else {
+                        client = fetched;
+                        clientsList.push(client);
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to verify client status live:', e);
+            }
+
+            if (!client) {
+                showError('Data komputer yang dipilih tidak ditemukan.');
+                scrollToTop();
+                return null;
+            }
+
+            if (!client.isOnline) {
+                const msg = customOfflineMsg || `Komputer yang dipilih sedang offline (mati). ${capitalizeFirst(actionName)} hanya dapat dilakukan saat komputer dalam keadaan aktif.`;
+                showError(msg);
+                scrollToTop();
+                return null;
+            }
+
+            return client;
+        }
+
+        async function startScreenCapture() {
+            try {
+                const client = await validateClientForAction(
+                    'memulai tayangan langsung',
+                    'Komputer yang dipilih sedang offline (mati). Tayangan langsung hanya dapat dimulai saat komputer dalam keadaan aktif.'
+                );
+                if (!client) return;
+
+                updateConnectionStatus('connecting');
+                showSuccess('Menghubungkan ke layanan tayangan layar...');
+                scrollToTop();
+
+                await connectToScreenHub();
+
+                let started = false;
+                try {
+                    await screenHubConnection.invoke('StartScreenStream', Number(clientId), currentFrameRate, currentQuality, currentScale);
+                    started = true;
+                } catch (hubErr) {
+                    console.warn('Hub StartScreenStream failed, fallback to REST API:', hubErr);
+                }
+
+                if (!started) {
+                    const response = await fetch(`/api/admin/clients/${clientId}/start-screen-stream?fps=${currentFrameRate}&quality=${currentQuality}&scale=${currentScale}`, {
+                        method: 'POST'
+                    });
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => null);
+                        throw new Error(errData?.message || 'Gagal memulai tayangan langsung.');
+                    }
+                }
+
+                isCapturing = true;
+                frameArrivalTimes = [];
+                updateConnectionStatus('connected');
+                showSuccess('Tayangan langsung aktif (Push Streaming). Menunggu frame layar...');
+                scrollToTop();
+
+                startStreamWatchdog();
+
+                // Update UI
+                document.getElementById('startCaptureBtn').style.display = 'none';
+                document.getElementById('stopCaptureBtn').style.display = 'inline-block';
+            } catch (error) {
+                updateConnectionStatus('disconnected');
+                showError('Gagal memulai tayangan langsung: ' + error.message);
+                scrollToTop();
+            }
+        }
+
+        async function stopScreenCapture() {
+            try {
+                isCapturing = false;
+                stopStreamWatchdog();
+                updateConnectionStatus('disconnected');
+                showSuccess('Tayangan langsung telah dihentikan');
+                scrollToTop();
+
+                // Update UI
+                document.getElementById('startCaptureBtn').style.display = 'inline-block';
+                document.getElementById('stopCaptureBtn').style.display = 'none';
+
+                if (screenHubConnection && screenHubConnection.state === signalR.HubConnectionState.Connected) {
+                    try {
+                        await screenHubConnection.invoke('StopScreenStream', Number(clientId));
+                    } catch (e) {
+                        console.warn('Hub StopScreenStream failed:', e);
+                    }
+                }
+                fetch(`/api/admin/clients/${clientId}/stop-screen-stream`, { method: 'POST' }).catch(() => {});
+
+                // Hide canvas and show placeholder
+                document.getElementById('screenCanvas').style.display = 'none';
+                document.getElementById('screenPlaceholder').style.display = 'block';
+                document.getElementById('screenshot-info').style.display = 'none';
+            } catch (error) {
+                showError('Gagal menghentikan tayangan langsung: ' + error.message);
+                scrollToTop();
+            }
+        }
+
+        async function takeScreenshot() {
+            try {
+                const client = await validateClientForAction(
+                    'mengambil tangkapan layar',
+                    'Komputer yang dipilih sedang offline (mati). Tangkapan layar hanya dapat diambil saat komputer dalam keadaan aktif.'
+                );
+                if (!client) return;
+
+                showSuccess('Mengambil tangkapan layar...');
+                scrollToTop();
+                showLoading(true);
+                await connectToScreenHub();
+
+                const response = await fetch(`/api/admin/clients/${clientId}/screenshot`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    showSuccess('Permintaan tangkapan layar berhasil dikirim.');
+                    scrollToTop();
+                } else {
+                    const errData = await response.json().catch(() => null);
+                    throw new Error(errData?.message || 'Gagal mengambil tangkapan layar');
+                }
+            } catch (error) {
+                showError('Gagal mengambil tangkapan layar: ' + error.message);
+                scrollToTop();
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function refreshScreen() {
+            if (!isCapturing || isScreenshotRequestInFlight) return;
+
+            isScreenshotRequestInFlight = true;
+            try {
+                const response = await fetch(`/api/admin/clients/${clientId}/screenshot`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) throw new Error('Screenshot request failed');
+            } catch (error) {
+                console.error('Failed to refresh screen:', error);
+            } finally {
+                isScreenshotRequestInFlight = false;
+            }
+        }
+
+        function showConfirmModal({
+            title = 'Konfirmasi Tindakan',
+            message = 'Apakah Anda yakin ingin melanjutkan?',
+            desc = 'Perintah ini akan dikirimkan langsung ke komputer client.',
+            icon = 'fa-circle-question',
+            confirmText = 'Ya, Lanjutkan',
+            confirmType = 'primary'
+        }) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmModal');
+                const titleEl = document.getElementById('confirmModalTitle');
+                const messageEl = document.getElementById('confirmModalMessage');
+                const descEl = document.getElementById('confirmModalDesc');
+                const iconWrap = document.getElementById('confirmModalIconWrap');
+                const bigIcon = document.getElementById('confirmModalBigIcon');
+                const okBtn = document.getElementById('confirmModalOk');
+                const cancelBtn = document.getElementById('confirmModalCancel');
+                const closeBtn = document.getElementById('confirmModalClose');
+
+                titleEl.textContent = title;
+                messageEl.innerHTML = message;
+                descEl.textContent = desc;
+
+                bigIcon.className = `fas ${icon}`;
+                iconWrap.className = 'modal-confirm-icon-wrap' + (confirmType === 'danger' ? ' danger' : (confirmType === 'warning' ? ' warning' : ''));
+
+                okBtn.textContent = confirmText;
+                if (confirmType === 'danger') {
+                    okBtn.className = 'btn btn-danger';
+                } else if (confirmType === 'warning') {
+                    okBtn.className = 'btn btn-warning';
+                } else {
+                    okBtn.className = 'btn btn-primary';
+                }
+
+                modal.hidden = false;
+                requestAnimationFrame(() => modal.classList.add('active'));
+
+                function cleanup(confirmed) {
+                    modal.classList.remove('active');
+                    setTimeout(() => { modal.hidden = true; }, 220);
+                    okBtn.removeEventListener('click', onOk);
+                    cancelBtn.removeEventListener('click', onCancel);
+                    closeBtn.removeEventListener('click', onCancel);
+                    document.removeEventListener('keydown', onKey);
+                    resolve(confirmed);
+                }
+
+                function onOk() { cleanup(true); }
+                function onCancel() { cleanup(false); }
+                function onKey(e) {
+                    if (e.key === 'Escape') cleanup(false);
+                }
+
+                okBtn.addEventListener('click', onOk);
+                cancelBtn.addEventListener('click', onCancel);
+                closeBtn.addEventListener('click', onCancel);
+                document.addEventListener('keydown', onKey);
+                okBtn.focus();
+            });
+        }
+
+        async function sendClientCommand(command) {
+            const commandMap = {
+                lock: {
+                    action: 'mengunci layar',
+                    title: 'Kunci Layar',
+                    offlineMsg: 'Komputer yang dipilih sedang offline (mati). Layar hanya dapat dikunci saat komputer dalam keadaan aktif.'
+                },
+                unlock: {
+                    action: 'membuka kunci layar',
+                    title: 'Buka Kunci Layar',
+                    offlineMsg: 'Komputer yang dipilih sedang offline (mati). Kunci layar hanya dapat dibuka saat komputer dalam keadaan aktif.'
+                },
+                restart: {
+                    action: 'me-restart komputer',
+                    title: 'Restart Komputer',
+                    offlineMsg: 'Komputer yang dipilih sedang offline (mati). Komputer hanya dapat di-restart saat dalam keadaan aktif.'
+                },
+                shutdown: {
+                    action: 'mematikan komputer',
+                    title: 'Matikan Komputer',
+                    offlineMsg: 'Komputer yang dipilih sedang offline (mati). Komputer tidak dapat dimatikan karena sudah dalam keadaan mati/offline.'
+                }
+            };
+
+            const info = commandMap[command] || {
+                action: 'mengirim perintah',
+                title: command,
+                offlineMsg: 'Komputer yang dipilih sedang offline (mati). Perintah hanya dapat dikirim saat komputer dalam keadaan aktif.'
+            };
+
+            const client = await validateClientForAction(info.action, info.offlineMsg);
+            if (!client) return;
+
+            const endpoint = command === 'shutdown' ? 'shutdown' : command;
+
+            if (command === 'shutdown') {
+                const confirmed = await showConfirmModal({
+                    title: 'Konfirmasi Matikan Komputer',
+                    message: `Apakah Anda yakin ingin <strong>MEMATIKAN</strong> komputer <strong>${client.name}</strong> (#${client.id}) sekarang?`,
+                    desc: 'Komputer client akan langsung shutdown otomatis tanpa konfirmasi tambahan.',
+                    icon: 'fa-power-off',
+                    confirmText: 'Ya, Matikan Sekarang',
+                    confirmType: 'danger'
+                });
+                if (!confirmed) return;
+            }
+            if (command === 'restart') {
+                const confirmed = await showConfirmModal({
+                    title: 'Konfirmasi Restart Komputer',
+                    message: `Apakah Anda yakin ingin <strong>MEMUAT ULANG (RESTART)</strong> komputer <strong>${client.name}</strong> (#${client.id}) sekarang?`,
+                    desc: 'Komputer client akan langsung reboot / restart otomatis.',
+                    icon: 'fa-rotate',
+                    confirmText: 'Ya, Restart Sekarang',
+                    confirmType: 'warning'
+                });
+                if (!confirmed) return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/clients/${clientId}/${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(data.message || `Gagal mengirim perintah ${info.title}.`);
+                }
+                showSuccess(data.message || `Perintah ${info.title} berhasil dikirim ke komputer.`);
+                scrollToTop();
+            } catch (error) {
+                showError(error.message);
+                scrollToTop();
+            }
+        }
+
+        async function connectToScreenHub() {
+            if (!screenHubConnection) {
+                screenHubConnection = new signalR.HubConnectionBuilder()
+                    .withUrl('/hub/cafemanagement')
+                    .withAutomaticReconnect()
+                    .build();
+
+                screenHubConnection.on('ClientScreenshotReceived', (screenshotClientId, imageData) => {
+                    if (String(screenshotClientId) !== String(clientId) || !imageData) return;
+
+                    let imageBlob;
+                    try {
+                        if (typeof imageData === 'string') {
+                            const byteCharacters = atob(imageData);
+                            const byteNumbers = new Uint8Array(byteCharacters.length);
+                            for (let i = 0; i < byteCharacters.length; i++) {
+                                byteNumbers[i] = byteCharacters.charCodeAt(i);
+                            }
+                            imageBlob = new Blob([byteNumbers], { type: 'image/jpeg' });
+                        } else if (imageData instanceof Blob) {
+                            imageBlob = imageData;
+                        } else if (imageData instanceof ArrayBuffer || imageData instanceof Uint8Array) {
+                            imageBlob = new Blob([imageData], { type: 'image/jpeg' });
+                        } else {
+                            imageBlob = new Blob([new Uint8Array(imageData)], { type: 'image/jpeg' });
+                        }
+                    } catch (err) {
+                        console.error('Error decoding screenshot frame:', err);
+                        return;
+                    }
+
+                    if (!imageBlob || imageBlob.size === 0) return;
+
+                    displayScreenshot(imageBlob);
+                    updateScreenshotInfo(imageBlob);
+                    updateConnectionStatus('connected');
+                });
+
+                screenHubConnection.onreconnected(async () => {
+                    await screenHubConnection.invoke('JoinOperatorGroup');
+                    if (isCapturing && clientId) {
+                        try {
+                            await screenHubConnection.invoke('JoinScreenViewer', Number(clientId));
+                            await screenHubConnection.invoke('StartScreenStream', Number(clientId), currentFrameRate, currentQuality, currentScale);
+                        } catch (e) {
+                            console.warn('Re-subscribe to stream failed:', e);
+                        }
+                    }
+                });
+            }
+
+            if (screenHubConnection.state !== signalR.HubConnectionState.Connected) {
+                await screenHubConnection.start();
+            }
+
+            await screenHubConnection.invoke('JoinOperatorGroup');
+            if (clientId) {
+                try {
+                    await screenHubConnection.invoke('JoinScreenViewer', Number(clientId));
+                } catch (e) {
+                    console.warn('JoinScreenViewer failed:', e);
+                }
+            }
+        }
+
+        function displayScreenshot(imageBlob) {
+            lastFrameTimestamp = Date.now();
+            pendingFrameBlob = imageBlob;
+            if (isRenderingFrame) return;
+
+            isRenderingFrame = true;
+            const blobToRender = pendingFrameBlob;
+            pendingFrameBlob = null;
+
+            if (window.createImageBitmap) {
+                createImageBitmap(blobToRender).then(bitmap => {
+                    requestAnimationFrame(() => {
+                        renderBitmap(bitmap);
+                        bitmap.close();
+                        isRenderingFrame = false;
+                        if (pendingFrameBlob) {
+                            displayScreenshot(pendingFrameBlob);
+                        }
+                    });
+                }).catch(() => {
+                    isRenderingFrame = false;
+                    fallbackDisplayImage(blobToRender);
+                });
+            } else {
+                fallbackDisplayImage(blobToRender);
+                isRenderingFrame = false;
+            }
+        }
+
+        function renderBitmap(bitmap) {
+            const canvas = document.getElementById('screenCanvas');
+            const ctx = canvas.getContext('2d', { alpha: false });
+
+            if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+                canvas.width = bitmap.width;
+                canvas.height = bitmap.height;
+            }
+            ctx.drawImage(bitmap, 0, 0);
+
+            const fullscreenContainer = document.getElementById('fullscreenContainer');
+            if (fullscreenContainer && fullscreenContainer.classList.contains('active')) {
+                const fullscreenCanvas = document.getElementById('fullscreenCanvas');
+                const fullscreenCtx = fullscreenCanvas.getContext('2d', { alpha: false });
+                if (fullscreenCanvas.width !== bitmap.width || fullscreenCanvas.height !== bitmap.height) {
+                    fullscreenCanvas.width = bitmap.width;
+                    fullscreenCanvas.height = bitmap.height;
+                }
+                fullscreenCtx.drawImage(bitmap, 0, 0);
+            }
+
+            canvas.style.display = 'block';
+            const placeholder = document.getElementById('screenPlaceholder');
+            if (placeholder) placeholder.style.display = 'none';
+        }
+
+        function fallbackDisplayImage(imageBlob) {
+            const canvas = document.getElementById('screenCanvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+
+            img.onload = function() {
+                if (canvas.width !== img.width || canvas.height !== img.height) {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                }
+                ctx.drawImage(img, 0, 0);
+
+                const fullscreenContainer = document.getElementById('fullscreenContainer');
+                if (fullscreenContainer && fullscreenContainer.classList.contains('active')) {
+                    const fullscreenCanvas = document.getElementById('fullscreenCanvas');
+                    const fullscreenCtx = fullscreenCanvas.getContext('2d');
+                    if (fullscreenCanvas.width !== img.width || fullscreenCanvas.height !== img.height) {
+                        fullscreenCanvas.width = img.width;
+                        fullscreenCanvas.height = img.height;
+                    }
+                    fullscreenCtx.drawImage(img, 0, 0);
+                }
+
+                canvas.style.display = 'block';
+                const placeholder = document.getElementById('screenPlaceholder');
+                if (placeholder) placeholder.style.display = 'none';
+
+                if (activeObjectUrl) {
+                    URL.revokeObjectURL(activeObjectUrl);
+                    activeObjectUrl = null;
+                }
+            };
+
+            if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+            activeObjectUrl = URL.createObjectURL(imageBlob);
+            img.src = activeObjectUrl;
+        }
+
+        function updateScreenshotInfo(imageBlob) {
+            lastScreenshotTime = new Date();
+            const frameTime = performance.now();
+            frameArrivalTimes.push(frameTime);
+            frameArrivalTimes = frameArrivalTimes.filter(time => frameTime - time <= 3000);
+
+            const sizeInKB = (imageBlob.size / 1024).toFixed(1);
+            const canvas = document.getElementById('screenCanvas');
+            const measuredFps = frameArrivalTimes.length > 1
+                ? ((frameArrivalTimes.length - 1) * 1000) /
+                    (frameArrivalTimes[frameArrivalTimes.length - 1] - frameArrivalTimes[0])
+                : 0;
+
+            document.getElementById('screenshot-info').style.display = 'block';
+            document.getElementById('screenshot-time').textContent = lastScreenshotTime.toLocaleTimeString();
+            document.getElementById('screenshot-resolution').textContent = `${canvas.width}x${canvas.height}`;
+            document.getElementById('screenshot-size').textContent = `${sizeInKB} KB`;
+            document.getElementById('screenshot-fps').textContent = measuredFps.toFixed(1);
+        }
+
+        async function updateStreamSettings() {
+            const fpsSelect = document.getElementById('refreshInterval');
+            const qualitySelect = document.getElementById('streamQuality');
+            const scaleSelect = document.getElementById('streamScale');
+
+            if (fpsSelect) currentFrameRate = Number(fpsSelect.value);
+            if (qualitySelect) currentQuality = Number(qualitySelect.value);
+            if (scaleSelect) currentScale = Number(scaleSelect.value);
+
+            frameArrivalTimes = [];
+
+            if (isCapturing && screenHubConnection && screenHubConnection.state === signalR.HubConnectionState.Connected) {
+                try {
+                    await screenHubConnection.invoke('StartScreenStream', Number(clientId), currentFrameRate, currentQuality, currentScale);
+                } catch (e) {
+                    fetch(`/api/admin/clients/${clientId}/start-screen-stream?fps=${currentFrameRate}&quality=${currentQuality}&scale=${currentScale}`, { method: 'POST' }).catch(() => {});
+                }
+            }
+        }
+
+        async function toggleFullscreen() {
+            const client = await validateClientForAction(
+                'membuka layar penuh',
+                'Komputer yang dipilih sedang offline (mati). Layar penuh hanya dapat digunakan saat komputer dalam keadaan aktif.'
+            );
+            if (!client) return;
+
+            const container = document.getElementById('fullscreenContainer');
+            const canvas = document.getElementById('screenCanvas');
+            const fullscreenCanvas = document.getElementById('fullscreenCanvas');
+
+            if (container.classList.contains('active')) {
+                exitFullscreen();
+            } else {
+                if (!isCapturing && canvas.style.display === 'none') {
+                    showError('Tayangan layar belum aktif. Klik "Mulai Tayangan Langsung" terlebih dahulu.');
+                    scrollToTop();
+                    return;
+                }
+                // Copy canvas content to fullscreen canvas
+                const ctx = fullscreenCanvas.getContext('2d');
+                ctx.drawImage(canvas, 0, 0);
+                container.classList.add('active');
+            }
+        }
+
+        function exitFullscreen() {
+            document.getElementById('fullscreenContainer').classList.remove('active');
+        }
+
+        function updateConnectionStatus(status) {
+            const statusElement = document.getElementById('connection-status');
+            if (!statusElement) return;
+
+            let statusClass = 'status-disconnected';
+            let statusText = 'Terputus';
+
+            switch (status) {
+                case 'connected':
+                    statusClass = 'status-connected';
+                    statusText = 'Terhubung';
+                    break;
+                case 'connecting':
+                    statusClass = 'status-connecting';
+                    statusText = 'Menghubungkan';
+                    break;
+                case 'disconnected':
+                    statusClass = 'status-disconnected';
+                    statusText = 'Terputus';
+                    break;
+            }
+
+            statusElement.innerHTML = `
+                <span class="status-indicator ${statusClass}"></span>
+                ${statusText}
+            `;
+        }
+
+        function showLoading(show) {
+            const spinner = document.getElementById('loadingSpinner');
+            if (spinner) spinner.style.display = show ? 'block' : 'none';
+        }
+
+        function scrollToTop() {
+            // 1. Primary document scroll (window, documentElement, body)
+            try {
+                window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+            } catch (e) {
+                window.scrollTo(0, 0);
+            }
+
+            if (document.documentElement) {
+                try {
+                    document.documentElement.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+                } catch (e) {
+                    document.documentElement.scrollTop = 0;
+                }
+            }
+
+            if (document.body) {
+                try {
+                    document.body.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+                } catch (e) {
+                    document.body.scrollTop = 0;
+                }
+            }
+
+            // 2. Possible scrollable layout containers
+            ['.main-content', '.content', '.admin-container'].forEach(selector => {
+                const el = document.querySelector(selector);
+                if (el && el.scrollTop > 0) {
+                    try {
+                        el.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+                    } catch (e) {
+                        el.scrollTop = 0;
+                    }
+                }
+            });
+
+            // 3. Fallback: ensure scroll completes even if smooth scroll was aborted or ignored
+            setTimeout(() => {
+                if (window.scrollY > 0) window.scrollTo(0, 0);
+                if (document.documentElement && document.documentElement.scrollTop > 0) {
+                    document.documentElement.scrollTop = 0;
+                }
+                if (document.body && document.body.scrollTop > 0) {
+                    document.body.scrollTop = 0;
+                }
+                ['.main-content', '.content', '.admin-container'].forEach(selector => {
+                    const el = document.querySelector(selector);
+                    if (el && el.scrollTop > 0) el.scrollTop = 0;
+                });
+            }, 250);
+        }
+
+        let errorHideTimer = null;
+        let successHideTimer = null;
+
+        function showError(message) {
+            const errorElement = document.getElementById('error-message');
+            if (!errorElement) return;
+            errorElement.innerHTML = `<i class="fas fa-exclamation-triangle" style="font-size:1.15rem;margin-right:0.6rem;flex-shrink:0;"></i> <span>${message}</span>`;
+            errorElement.style.display = 'flex';
+
+            // Trigger shake animation
+            errorElement.classList.remove('alert-shake');
+            void errorElement.offsetWidth; // force DOM reflow to replay animation
+            errorElement.classList.add('alert-shake');
+
+            // Hide success message
+            const successElement = document.getElementById('success-message');
+            if (successElement) successElement.style.display = 'none';
+
+            scrollToTop();
+
+            if (errorHideTimer) clearTimeout(errorHideTimer);
+            errorHideTimer = setTimeout(() => {
+                errorElement.style.display = 'none';
+                errorElement.classList.remove('alert-shake');
+            }, 6000);
+        }
+
+        function showSuccess(message) {
+            const successElement = document.getElementById('success-message');
+            if (!successElement) return;
+            successElement.innerHTML = `<i class="fas fa-check-circle" style="font-size:1.1rem;margin-right:0.5rem;flex-shrink:0;"></i> <span>${message}</span>`;
+            successElement.style.display = 'flex';
+
+            // Hide error message
+            const errorElement = document.getElementById('error-message');
+            if (errorElement) errorElement.style.display = 'none';
+
+            if (successHideTimer) clearTimeout(successHideTimer);
+            successHideTimer = setTimeout(() => {
+                successElement.style.display = 'none';
+            }, 4000);
+        }
+
+        function goBack() {
+            if (isCapturing) {
+                stopScreenCapture();
+            }
+            window.location.href = '/admin/';
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (isCapturing && clientId) {
+                try {
+                    stopScreenCapture();
+                } catch (e) {}
+                fetch(`/api/admin/clients/${clientId}/stop-screen-stream`, { method: 'POST', keepalive: true }).catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>

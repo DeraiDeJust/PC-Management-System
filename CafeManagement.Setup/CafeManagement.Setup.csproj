@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <PublishSingleFile>true</PublishSingleFile>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <SelfContained>true</SelfContained>
+    <AssemblyName>PMS.Setup</AssemblyName>
+    <Product>PC Management System Client Setup</Product>
+    <AssemblyTitle>PC Management Setup Wizard</AssemblyTitle>
+    <Description>Setup &amp; Installation Wizard for Perpusda Tuban Workstation Client</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Tubankab.png" />
+  </ItemGroup>
+
+</Project>

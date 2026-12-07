@@ -1,0 +1,66 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/Frontend/node_modules
+.pnp
+.png
+.pnp.js
+*Debug/
+.vs/
+bin/
+publish/
+**/Debug/
+Debug/
+Release/
+libs/
+obj/
+# testing
+/coverage
+.idea/
+.claude
+# production
+/build
+
+# misc
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+shell.ini
+qodana.yaml
+nul
+*.DotSettings.user
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local databases (user data, credentials, session history)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# secrets, certificates & local config overrides
+.env
+.env.*
+*.pfx
+*.cer
+*.key
+*.pem
+appsettings.Local.json
+appsettings.*.local.json
+
+# runtime logs, local IDE, debug & scratch artifacts
+*.log
+.vscode/
+scratch/
+/debug-admin.html
+/1.png
+/2.png
+
+# large media (>100 MB GitHub file size limit)
+*.mp4
+

@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tentang Proyek - PC Management System (Perpustakaan Daerah Tuban)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./cafe-admin-theme.css?v=26">
+    <style>
+        :root {
+            --primary-color: #2f6796;
+            --primary-dark: #24547e;
+            --secondary-color: #3a8b70;
+            --accent-color: #c58732;
+            --danger-color: #b94b48;
+            --warning-color: #c58732;
+            --success-color: #39856b;
+            --info-color: #397ca7;
+
+            --bg-primary: #e8edf2;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #edf1f5;
+            --text-primary: #29363f;
+            --text-secondary: #586873;
+            --text-tertiary: #84919a;
+            --border-color: #cbd4dc;
+            --sidebar-width: 280px;
+            --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-primary);
+            transition: var(--transition);
+        }
+
+        .content {
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Hero Card */
+        .hero-banner {
+            background: linear-gradient(135deg, #16324f 0%, #204c72 50%, #2f6796 100%);
+            border-radius: 12px;
+            padding: 36px 36px 32px 36px;
+            color: #ffffff;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(22, 50, 79, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            right: -60px;
+            bottom: -60px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+        }
+
+        .hero-badge-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .badge-pill.gold {
+            background: rgba(245, 158, 11, 0.25);
+            color: #fef08a;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+
+        .badge-pill.green {
+            background: rgba(57, 133, 107, 0.35);
+            color: #a7f3d0;
+            border: 1px solid rgba(57, 133, 107, 0.55);
+        }
+
+        .hero-title {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 12px;
+            letter-spacing: -0.01em;
+        }
+
+        .hero-subtitle {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.92);
+            margin-bottom: 16px;
+        }
+
+        .hero-desc {
+            font-size: 0.925rem;
+            color: rgba(255, 255, 255, 0.85);
+            max-width: 980px;
+            line-height: 1.65;
+            margin-bottom: 24px;
+        }
+
+        .hero-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 0.825rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .hero-btn.primary {
+            background: #ffffff;
+            color: #16324f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .hero-btn.primary:hover {
+            background: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+        }
+
+        .hero-btn.secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .hero-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateY(-1px);
+        }
+
+        /* Metric Highlights Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 1024px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            border-color: rgba(47, 103, 150, 0.35);
+        }
+
+        .metric-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .metric-icon-box.blue {
+            background: rgba(47, 103, 150, 0.12);
+            color: var(--primary-color);
+        }
+
+        .metric-icon-box.green {
+            background: rgba(58, 139, 112, 0.12);
+            color: var(--secondary-color);
+        }
+
+        .metric-icon-box.gold {
+            background: rgba(197, 135, 50, 0.12);
+            color: var(--accent-color);
+        }
+
+        .metric-icon-box.red {
+            background: rgba(185, 75, 72, 0.12);
+            color: var(--danger-color);
+        }
+
+        .metric-val {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .metric-label {
+            font-size: 0.785rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        /* Section Container */
+        .section-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 28px 30px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .section-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            background: rgba(47, 103, 150, 0.12);
+            color: var(--primary-color);
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .section-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Filter Toolbar */
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-filter-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--primary-color);
+        }
+
+        .search-box {
+            position: relative;
+            min-width: 260px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            font-size: 0.85rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 14px 8px 36px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.825rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(47, 103, 150, 0.15);
+        }
+
+        /* Vertical Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 36px;
+            margin-top: 10px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 10px;
+            bottom: 20px;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -36px;
+            top: 4px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            display: grid;
+            place-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            z-index: 2;
+        }
+
+        .timeline-content {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 18px 22px;
+            transition: var(--transition);
+        }
+
+        .timeline-content:hover {
+            border-color: rgba(47, 103, 150, 0.35);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .timeline-phase-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: rgba(47, 103, 150, 0.15);
+            color: var(--primary-color);
+        }
+
+        .timeline-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .timeline-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .timeline-desc {
+            font-size: 0.865rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .timeline-highlights {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .timeline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 640px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            border-color: rgba(47, 103, 150, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .feature-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+            background: rgba(47, 103, 150, 0.12);
+            color: var(--primary-color);
+        }
+
+        .feature-card.green .feature-icon {
+            background: rgba(58, 139, 112, 0.12);
+            color: var(--secondary-color);
+        }
+
+        .feature-card.gold .feature-icon {
+            background: rgba(197, 135, 50, 0.12);
+            color: var(--accent-color);
+        }
+
+        .feature-card.red .feature-icon {
+            background: rgba(185, 75, 72, 0.12);
+            color: var(--danger-color);
+        }
+
+        .feature-card-title-group {
+            flex: 1;
+        }
+
+        .feature-cat-tag {
+            font-size: 0.685rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-tertiary);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .feature-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .feature-desc {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 14px;
+            flex: 1;
+        }
+
+        .feature-tech-tags {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .tech-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Architecture Matrix */
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .arch-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .arch-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .arch-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .arch-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.825rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .arch-item i {
+            color: var(--secondary-color);
+            font-size: 0.75rem;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Value Cards */
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .value-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            border-top: 3px solid var(--primary-color);
+        }
+
+        .value-card.green {
+            border-top-color: var(--secondary-color);
+        }
+
+        .value-card.gold {
+            border-top-color: var(--accent-color);
+        }
+
+        .value-card.blue {
+            border-top-color: var(--info-color);
+        }
+
+        .value-card h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .value-card p {
+            font-size: 0.835rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* Memory Quote & Photo Gallery: Jangan Lupakan Kami */
+        .memory-quote-card {
+            background: linear-gradient(135deg, rgba(47, 103, 150, 0.08) 0%, rgba(58, 139, 112, 0.08) 100%);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--secondary-color);
+            border-radius: 8px;
+            padding: 22px 26px;
+            margin-bottom: 26px;
+            position: relative;
+        }
+
+        .memory-quote-icon {
+            font-size: 1.6rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            opacity: 0.75;
+        }
+
+        .memory-quote-text {
+            font-size: 0.98rem;
+            font-style: italic;
+            color: var(--text-primary);
+            line-height: 1.65;
+            margin-bottom: 12px;
+        }
+
+        .memory-quote-author {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .photo-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+            gap: 22px;
+            margin-top: 20px;
+        }
+
+        .photo-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+            border-color: var(--primary-color);
+        }
+
+        .photo-thumb-wrapper {
+            position: relative;
+            width: 100%;
+            height: 230px;
+            overflow: hidden;
+            background: #0f172a;
+        }
+
+        .photo-thumb-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: block;
+        }
+
+        .photo-card:hover .photo-thumb-wrapper img {
+            transform: scale(1.06);
+        }
+
+        .photo-overlay-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .photo-zoom-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-size: 0.85rem;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.25s ease;
+            z-index: 2;
+        }
+
+        .photo-card:hover .photo-zoom-hint {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .photo-info {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .photo-card-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+
+        .photo-card-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .photo-card-footer {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Lightbox Modal */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 15, 25, 0.94);
+            backdrop-filter: blur(10px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .lightbox-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lightbox-container {
+            position: relative;
+            max-width: 92vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lightbox-image {
+            max-width: 90vw;
+            max-height: 72vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+            background: #0b1120;
+        }
+
+        .lightbox-caption {
+            margin-top: 16px;
+            text-align: center;
+            color: #f1f5f9;
+            max-width: 720px;
+        }
+
+        .lightbox-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #93c5fd;
+            margin-bottom: 6px;
+        }
+
+        .lightbox-caption h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #ffffff;
+        }
+
+        .lightbox-caption p {
+            font-size: 0.86rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .lightbox-counter {
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -46px;
+            right: 0;
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .lightbox-close:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+            transform: scale(1.08);
+        }
+
+        .lightbox-nav-btn {
+            position: absolute;
+            top: 45%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .lightbox-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .lightbox-nav-btn.prev {
+            left: -68px;
+        }
+
+        .lightbox-nav-btn.next {
+            right: -68px;
+        }
+
+        @media (max-width: 900px) {
+            .lightbox-nav-btn.prev {
+                left: -20px;
+            }
+            .lightbox-nav-btn.next {
+                right: -20px;
+            }
+            .lightbox-close {
+                top: -42px;
+                right: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .nav-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="admin-container">
+        <!-- Brand Banner -->
+        <header class="brand-banner">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-desktop"></i></div>
+            <div class="brand-copy">
+                <strong>PC MANAGEMENT SYSTEM</strong>
+                <span>Perpustakaan Daerah Tuban</span>
+            </div>
+        </header>
+
+        <!-- Mobile Navigation Toggle -->
+        <button class="nav-toggle" onclick="toggleSidebar()" type="button" aria-label="Toggle Navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-desktop"></i>
+                    <span>PC Management</span>
+                </div>
+            </div>
+
+            <nav class="nav-section" aria-label="Main">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/index.html?v=5" class="nav-item" data-nav-key="dashboard">
+                    <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/user-management.html?v=5" class="nav-item" data-nav-key="users">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                    <span>Pengguna</span>
+                </a>
+                <a href="/admin/reports.html?v=7" class="nav-item" data-nav-key="reports">
+                    <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                    <span>Laporan</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section" aria-label="Control">
+                <div class="nav-section-title">Client Management</div>
+                <a href="/admin/view-screen.html?v=20" class="nav-item" data-nav-key="view-screen">
+                    <i class="fas fa-desktop" aria-hidden="true"></i>
+                    <span>Lihat Layar</span>
+                </a>
+                <a href="/admin/system-info.html?v=8" class="nav-item" data-nav-key="system-info">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    <span>Info Sistem</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section" aria-label="Tentang">
+                <div class="nav-section-title">Tentang</div>
+                <a href="/admin/about.html?v=1" class="nav-item active" data-nav-key="about">
+                    <i class="fas fa-code-branch" aria-hidden="true"></i>
+                    <span>Tentang Proyek</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-title">
+                    <div>
+                        <h1>Tentang Proyek: PC Management System</h1>
+                        <div class="breadcrumb">Admin / Informasi / Perjalanan Penggarapan &amp; Rancangan Fitur Sistem</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" type="button" title="Ganti Tema">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Hero Banner -->
+                <div class="hero-banner">
+                    <div class="hero-badge-row">
+                        <span class="badge-pill gold"><i class="fas fa-landmark"></i> Pemerintah Kabupaten Tuban</span>
+                        <span class="badge-pill green"><i class="fas fa-book-reader"></i> Perpustakaan Umum Daerah Tuban</span>
+                        <span class="badge-pill"><i class="fab fa-windows"></i> .NET 10 LTS &amp; WPF Native</span>
+                        <span class="badge-pill"><i class="fas fa-shield-halved"></i> Keamanan Terpusat &amp; Self-Healing</span>
+                    </div>
+                    <h2 class="hero-title">PC Management System (PMS)</h2>
+                    <h3 class="hero-subtitle">Solusi Terintegrasi Manajemen, Keamanan, &amp; Monitoring Komputer Layanan Publik</h3>
+                    <p class="hero-desc">
+                        Sistem aplikasi ini dirancang dan dibangun secara mandiri untuk mengoptimalkan layanan fasilitas komputer publik di <strong>Perpustakaan Umum Daerah Kabupaten Tuban</strong>. Menggabungkan arsitektur server web modern berbasis <em>ASP.NET Core &amp; SignalR WebSockets</em> dengan aplikasi klien desktop native <em>WPF (.NET 10)</em>, sistem ini memastikan pemanfaatan perangkat berlangsung tertib, adil melalui alokasi kuota waktu digital harian gratis, aman dari penyalahgunaan sistem operasi, serta didukung modul edukatif literasi dan kesehatan komputer bagi pemustaka.
+                    </p>
+                    <div class="hero-nav-links">
+                        <a href="#perjalanan-projek" class="hero-btn primary">
+                            <i class="fas fa-timeline"></i>
+                            <span>Perjalanan Penggarapan</span>
+                        </a>
+                        <a href="#rancangan-fitur" class="hero-btn secondary">
+                            <i class="fas fa-cubes"></i>
+                            <span>Katalog Fitur Sistem</span>
+                        </a>
+                        <a href="#arsitektur-teknis" class="hero-btn secondary">
+                            <i class="fas fa-microchip"></i>
+                            <span>Arsitektur Teknologi</span>
+                        </a>
+                        <a href="#nilai-manfaat" class="hero-btn secondary">
+                            <i class="fas fa-hand-holding-heart"></i>
+                            <span>Nilai Manfaat</span>
+                        </a>
+                        <a href="#jangan-lupakan-kami" class="hero-btn secondary" style="border-color: rgba(239, 68, 68, 0.45); color: #fca5a5;">
+                            <i class="fas fa-heart" style="color: #ef4444;"></i>
+                            <span>Jangan Lupakan Kami</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Highlight Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon-box blue"><i class="fas fa-users-gear"></i></div>
+                        <div>
+                            <div class="metric-val">100% Layanan Publik</div>
+                            <div class="metric-label">Alokasi kuota digital otomatis tanpa biaya sewa, adil untuk seluruh pemustaka.</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon-box green"><i class="fas fa-shield-halved"></i></div>
+                        <div>
+                            <div class="metric-val">Keamanan Berlapis</div>
+                            <div class="metric-label">Enkripsi BCrypt, proteksi tombol sistem, dan PIN darurat offline anti-bypass.</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon-box gold"><i class="fas fa-heart-pulse"></i></div>
+                        <div>
+                            <div class="metric-val">Self-Healing Watchdog</div>
+                            <div class="metric-label">Proses pemantau ganda mandiri anti-close yang memulihkan client jika crash.</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon-box red"><i class="fas fa-bolt"></i></div>
+                        <div>
+                            <div class="metric-val">Real-Time SignalR</div>
+                            <div class="metric-label">Kendali instan workstation, live screen streaming, dan auto-discovery LAN.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 1: Perjalanan Penggarapan Projek -->
+                <div class="section-box" id="perjalanan-projek">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <div class="section-icon-box"><i class="fas fa-timeline"></i></div>
+                            <div>
+                                <h3 class="section-title">Perjalanan Penggarapan Projek</h3>
+                                <p class="section-desc">Tahapan evolusi perancangan dan rekayasa perangkat lunak dari awal hingga operasional siap pakai.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline">
+                        <!-- Tahap 1 -->
+                        <div class="timeline-item">
+                            <div class="timeline-dot">1</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-phase-tag">Fase 1: Inisiasi &amp; Analisis Kebutuhan</span>
+                                    <span class="timeline-status"><i class="fas fa-check-circle"></i> Selesai</span>
+                                </div>
+                                <h4 class="timeline-title">Analisis Karakteristik Layanan Publik Perpustakaan</h4>
+                                <p class="timeline-desc">
+                                    Mengidentifikasi tantangan pengelolaan workstation di lingkungan Perpustakaan Daerah Tuban: perlunya mekanisme antrean digital yang adil tanpa membebankan biaya kepada pemustaka, pencatatan demografi pengguna (nama, profesi, pendidikan) untuk data statistik kunjungan perpustakaan, serta penegasan privasi pengguna (meniadakan kendali fisik mouse/keyboard jarak jauh demi kenyamanan pemustaka).
+                                </p>
+                                <div class="timeline-highlights">
+                                    <span class="timeline-pill"><i class="fas fa-bullseye"></i> Layanan Non-Komersial</span>
+                                    <span class="timeline-pill"><i class="fas fa-user-lock"></i> Etika Privasi Pemustaka</span>
+                                    <span class="timeline-pill"><i class="fas fa-chart-pie"></i> Statistik Demografi Pengunjung</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 2 -->
+                        <div class="timeline-item">
+                            <div class="timeline-dot">2</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-phase-tag">Fase 2: Perancangan Arsitektur Bersih</span>
+                                    <span class="timeline-status"><i class="fas fa-check-circle"></i> Selesai</span>
+                                </div>
+                                <h4 class="timeline-title">Pemisahan Domain &amp; Fondasi Clean Architecture</h4>
+                                <p class="timeline-desc">
+                                    Menyusun struktur kode modular dengan standar <em>Clean Architecture</em>: lapisan <strong>Core</strong> (entitas domain dan enums), <strong>Application</strong> (DTOs dan alur bisnis), <strong>Infrastructure</strong> (Entity Framework Core &amp; SQLite database), <strong>Server</strong> (ASP.NET Core Web API &amp; SignalR Hubs), serta <strong>Client</strong> (WPF Native XAML). Arsitektur ini menjamin keandalan, pemeliharaan jangka panjang, dan kemudahan skalabilitas perangkat.
+                                </p>
+                                <div class="timeline-highlights">
+                                    <span class="timeline-pill"><i class="fas fa-cubes"></i> 5 Lapisan Modular</span>
+                                    <span class="timeline-pill"><i class="fas fa-database"></i> SQLite Terintegrasi</span>
+                                    <span class="timeline-pill"><i class="fas fa-network-wired"></i> SignalR WebSockets</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 3 -->
+                        <div class="timeline-item">
+                            <div class="timeline-dot">3</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-phase-tag">Fase 3: Pengembangan Inti &amp; Keamanan</span>
+                                    <span class="timeline-status"><i class="fas fa-check-circle"></i> Selesai</span>
+                                </div>
+                                <h4 class="timeline-title">Implementasi Kuota Harian WIB &amp; Pengamanan Sistem</h4>
+                                <p class="timeline-desc">
+                                    Membangun modul alokasi waktu digital yang mereset kuota harian pemustaka otomatis setiap tengah malam (00:00 WIB). Memperkuat keamanan autentikasi melalui hashing <strong>BCrypt</strong> untuk kata sandi akun admin dan PIN bypass darurat workstation. Memasang proteksi keyboard low-level hook (WH_KEYBOARD_LL) pada client untuk mencegah pembobolan melalui Task Manager, tombol Windows, dan kombinasi tombol sistem saat PC terkunci.
+                                </p>
+                                <div class="timeline-highlights">
+                                    <span class="timeline-pill"><i class="fas fa-clock"></i> Reset Kuota Tengah Malam WIB</span>
+                                    <span class="timeline-pill"><i class="fas fa-key"></i> BCrypt Hash Enkripsi</span>
+                                    <span class="timeline-pill"><i class="fas fa-shield-virus"></i> Low-Level Keyboard Hook</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 4 -->
+                        <div class="timeline-item">
+                            <div class="timeline-dot">4</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-phase-tag">Fase 4: Zero-Configuration Network Discovery</span>
+                                    <span class="timeline-status"><i class="fas fa-check-circle"></i> Selesai</span>
+                                </div>
+                                <h4 class="timeline-title">Pencarian Server Otomatis (UDP Auto-Discovery)</h4>
+                                <p class="timeline-desc">
+                                    Mengembangkan mekanisme deteksi server otomatis berbasis <em>UDP Broadcast</em> pada port jaringan lokal. Aplikasi client yang baru dinyalakan dapat langsung menemukan alamat IP server tanpa perlu konfigurasi IP statis atau pengetikan manual oleh staf teknisi, menyederhanakan penambahan unit komputer baru di ruang perpustakaan.
+                                </p>
+                                <div class="timeline-highlights">
+                                    <span class="timeline-pill"><i class="fas fa-satellite-dish"></i> UDP Broadcast Socket</span>
+                                    <span class="timeline-pill"><i class="fas fa-plug-circle-check"></i> Zero Manual Config</span>
+                                    <span class="timeline-pill"><i class="fas fa-ethernet"></i> Multi-Subnet Auto Handshake</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 5 -->
+                        <div class="timeline-item">
+                            <div class="timeline-dot">5</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-phase-tag">Fase 5: Penyempurnaan UX &amp; Fitur Edukatif</span>
+                                    <span class="timeline-status"><i class="fas fa-check-circle"></i> Selesai</span>
+                                </div>
+                                <h4 class="timeline-title">Floating Widget Interaktif, Quotes Kesehatan</h4>
+                                <p class="timeline-desc">
+                                    Merancang antarmuka client modern: Fullscreen Lock Screen berfitur widget timer mengambang (*Always-on-Top*) dengan animasi border lingkaran indikator sisa waktu dan tombol logout mandiri, serta penyiaran balon pesan motivasi membaca dan edukasi kesehatan ergonomi saat menggunakan komputer di perpustakaan.
+                                </p>
+                                <div class="timeline-highlights">
+                                    <span class="timeline-pill"><i class="fas fa-stopwatch"></i> Animated Floating Timer</span>
+                                    <span class="timeline-pill"><i class="fas fa-quote-right"></i> Balon Quotes Kesehatan</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 6 -->
+                        <div class="timeline-item">
+                            <div class="timeline-dot">6</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-phase-tag">Fase 6: Optimasi Monitoring, Analitik &amp; Pelaporan</span>
+                                    <span class="timeline-status"><i class="fas fa-check-circle"></i> Selesai</span>
+                                </div>
+                                <h4 class="timeline-title">Live Screen Streaming, Visualisasi Chart, &amp; Export Berlogo</h4>
+                                <p class="timeline-desc">
+                                    Mengoptimasi fitur pengawasan layar (View Screen) agar transmisi tangkapan layar berjalan lancar dan hemat sumber daya. Menambahkan visualisasi grafik interaktif (Bar, Line, dan Pie/Donut Chart) pada modul laporan. Menyempurnakan mesin cetak laporan resmi berlogo <strong>Tubankab.png</strong> dengan QuestPDF dan ClosedXML dalam bahasa Indonesia dan penanggalan stempel waktu WIB.
+                                </p>
+                                <div class="timeline-highlights">
+                                    <span class="timeline-pill"><i class="fas fa-desktop"></i> High-FPS View Screen</span>
+                                    <span class="timeline-pill"><i class="fas fa-chart-pie"></i> Bar, Line &amp; Pie Charts</span>
+                                    <span class="timeline-pill"><i class="fas fa-file-pdf"></i> PDF &amp; Excel Berlogo Tubankab</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tahap 7 -->
+                        <div class="timeline-item">
+                            <div class="timeline-dot">7</div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-phase-tag">Fase 7: Stabilisasi &amp; Kesiapan Operasional</span>
+                                    <span class="timeline-status"><i class="fas fa-check-circle"></i> Selesai</span>
+                                </div>
+                                <h4 class="timeline-title">Watchdog Self-Healing &amp; Single-File Deployment</h4>
+                                <p class="timeline-desc">
+                                    Menerapkan proses pengawas mandiri <em>PMS.Watchdog</em> yang saling memantau proses utama client (anti-kill dan auto-recovery). Melakukan kompilasi mandiri (*self-contained single-file executable*) sehingga server dan client dapat dipasang pada workstation perpustakaan tanpa ketergantungan instalasi runtime tambahan dari luar.
+                                </p>
+                                <div class="timeline-highlights">
+                                    <span class="timeline-pill"><i class="fas fa-heart-pulse"></i> Dual-Process Watchdog</span>
+                                    <span class="timeline-pill"><i class="fas fa-box-archive"></i> Single-File Executable</span>
+                                    <span class="timeline-pill"><i class="fas fa-circle-check"></i> Siap Pakai di Perpusda</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Penjelasan Rancangan Fitur yang Telah Dibuat -->
+                <div class="section-box" id="rancangan-fitur">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <div class="section-icon-box"><i class="fas fa-cubes"></i></div>
+                            <div>
+                                <h3 class="section-title">Katalog &amp; Penjelasan Fitur Sistem</h3>
+                                <p class="section-desc">Rincian fungsionalitas dan arsitektur fitur yang telah selesai dibangun untuk server admin maupun client desktop.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toolbar Filter & Search -->
+                    <div class="filter-toolbar">
+                        <div class="tab-filter-group" id="filterTabs">
+                            <button class="tab-btn active" data-filter="all" type="button"><i class="fas fa-layer-group"></i> Semua Fitur (12)</button>
+                            <button class="tab-btn" data-filter="server" type="button"><i class="fas fa-server"></i> Server &amp; Admin</button>
+                            <button class="tab-btn" data-filter="client" type="button"><i class="fas fa-display"></i> Desktop Client</button>
+                            <button class="tab-btn" data-filter="security" type="button"><i class="fas fa-shield-halved"></i> Keamanan &amp; Jaringan</button>
+                            <button class="tab-btn" data-filter="report" type="button"><i class="fas fa-chart-line"></i> Laporan &amp; Data</button>
+                        </div>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-input" id="searchFilter" placeholder="Cari nama fitur atau teknologi..." onkeyup="filterCards()">
+                        </div>
+                    </div>
+
+                    <div class="features-grid" id="featuresGrid">
+                        <!-- Fitur 1 -->
+                        <div class="feature-card" data-category="server">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-tachometer-alt"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Server &amp; Admin</span>
+                                    <h4 class="feature-title">Dashboard Operasional &amp; Monitoring Workstation</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Pusat kendali terpadu untuk memantau metrik operasional secara real-time: jumlah workstation online, sesi aktif, pengguna terdaftar, serta grid status komputer dengan indikator warna (Online, Dalam Sesi, Siap Pakai, Terkunci, dan Offline).
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">SignalR Hub</span>
+                                <span class="tech-tag">Live Polling</span>
+                                <span class="tech-tag">Responsive Cards</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 2 -->
+                        <div class="feature-card green" data-category="server">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-sliders"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Server &amp; Admin</span>
+                                    <h4 class="feature-title">Kendali Aksi Workstation Instan &amp; Batch Massal</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Eksekusi perintah kontrol langsung ke komputer klien: Kunci PC, Buka Kunci, Tambah Kuota Waktu, Mulai Ulang (Restart), dan Matikan (Shutdown). Dilengkapi tombol batch darurat untuk mematikan atau merestart seluruh komputer aktif sekaligus.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">Batch Dispatcher</span>
+                                <span class="tech-tag">SignalR RPC</span>
+                                <span class="tech-tag">Safety Confirmation</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 3 -->
+                        <div class="feature-card" data-category="server">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-users"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Server &amp; Admin</span>
+                                    <h4 class="feature-title">Manajemen Akun Pemustaka &amp; Demografi</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Pengelolaan data pemustaka dengan input demografi lengkap mencakup profesi (Pelajar, Mahasiswa, PNS, Wiraswasta, Umum, dll.), nomor telepon validasi format Indonesia, gender, dan tingkat pendidikan guna pelaporan statistik perpustakaan.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">EF Core SQLite</span>
+                                <span class="tech-tag">Demographic Tracking</span>
+                                <span class="tech-tag">Input Validation</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 4 -->
+                        <div class="feature-card gold" data-category="server">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-hourglass-half"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Server &amp; Admin</span>
+                                    <h4 class="feature-title">Sistem Alokasi Kuota Waktu &amp; Reset Harian WIB</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Pengaturan alokasi waktu pemakaian gratis bagi masyarakat. Menggunakan sistem kalkulasi berbasis Waktu Indonesia Barat (WIB) dengan reset kuota otomatis setiap pukul 00:00 WIB, menjamin pemerataan akses komputer publik setiap harinya.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">Daily Reset Cron</span>
+                                <span class="tech-tag">WIB Timezone (UTC+7)</span>
+                                <span class="tech-tag">Dynamic Balance</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 5 -->
+                        <div class="feature-card" data-category="client">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Desktop Client</span>
+                                    <h4 class="feature-title">Fullscreen Lock Screen</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Antarmuka layar kunci layar penuh native WPF dengan panel login pemustaka yang bersih. Dilengkapi tombol ikon mata interaktif untuk mengintip/menyembunyikan kata sandi saat pengetikan dan panel PIN bypass darurat untuk petugas.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">WPF XAML Native</span>
+                                <span class="tech-tag">Eye Toggle</span>
+                                <span class="tech-tag">Always-On-Top</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 6 -->
+                        <div class="feature-card green" data-category="client">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-stopwatch"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Desktop Client</span>
+                                    <h4 class="feature-title">Floating Widget Timer dengan Animasi Outline</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Widget mengambang di pojok layar pengguna yang menampilkan sisa waktu pemakaian secara presisi. Memiliki outline melingkar beranimasi dinamis yang berubah warna saat kuota menipis, notifikasi peringatan dini, dan tombol logout mandiri.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">WPF Animation</span>
+                                <span class="tech-tag">Topmost Overlay</span>
+                                <span class="tech-tag">Self Logout Button</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 7 -->
+                        <div class="feature-card" data-category="client">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-quote-left"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Desktop Client &amp; Edukasi</span>
+                                    <h4 class="feature-title">Balon Quotes Literasi &amp; Tips Kesehatan Komputer</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Modul penyiaran kutipan inspirasi membaca, kata bijak literasi, dan saran ergonomi kesehatan saat menatap monitor (aturan istirahat 20-20-20, postur duduk yang benar) yang muncul secara berkala dalam balon pop-up ramah pemustaka.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">Quote Bubble Window</span>
+                                <span class="tech-tag">Health Advice</span>
+                                <span class="tech-tag">Non-Intrusive UX</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 8 -->
+                        <div class="feature-card red" data-category="security">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-eye"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Server &amp; Monitoring</span>
+                                    <h4 class="feature-title">Pengawasan Layar Pasif Real-Time (Live View Screen)</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Pemantauan visual tangkapan layar workstation secara real-time langsung melalui web browser admin. Memastikan pemanfaatan komputer sesuai dengan tata tertib perpustakaan tanpa melanggar privasi fisik pengetikan atau kontrol kursor pemustaka.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">Screen Capture</span>
+                                <span class="tech-tag">JPEG Compression</span>
+                                <span class="tech-tag">WebSocket Stream</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 9 -->
+                        <div class="feature-card gold" data-category="security">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-satellite-dish"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Keamanan &amp; Jaringan</span>
+                                    <h4 class="feature-title">Zero-Configuration Auto-Discovery Jaringan</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Mekanisme koneksi otomatis klien ke server melalui sinyal UDP Broadcast di LAN. Workstation klien langsung menemukan alamat IP server aktif tanpa perlu input konfigurasi manual, memudahkan instalasi komputer baru oleh staf perpustakaan.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">UDP Broadcast</span>
+                                <span class="tech-tag">Socket Listener</span>
+                                <span class="tech-tag">Auto Reconnect</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 10 -->
+                        <div class="feature-card red" data-category="security">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-heart-pulse"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Keamanan &amp; Resiliensi</span>
+                                    <h4 class="feature-title">Ketahanan Mandiri PMS.Watchdog (Anti-Tamper)</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Arsitektur pemantau ganda (dual process) mandiri: proses pengawas `PMS.Watchdog` dan aplikasi utama saling mengawasi secara berkelanjutan. Mencegah penutupan paksa aplikasi melalui Task Manager dan melakukan auto-recovery instan jika terjadi kendala.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">Process Guardian</span>
+                                <span class="tech-tag">Anti-Kill Guard</span>
+                                <span class="tech-tag">Auto Spawn</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 11 -->
+                        <div class="feature-card green" data-category="security">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-ban"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Keamanan &amp; Pembatasan</span>
+                                    <h4 class="feature-title">Pembatasan Sistem &amp; Proteksi Shortcut (Restrictions)</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Pengamanan workstation dengan pemblokiran shortcut keyboard berisiko saat terkunci (Ctrl+Alt+Del, Alt+Tab, Windows Key) menggunakan Windows Low-Level Hook, serta pembatasan akses ke pengaturan sistem sensitif komputer publik.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">WH_KEYBOARD_LL</span>
+                                <span class="tech-tag">WinAPI Hook</span>
+                                <span class="tech-tag">Taskbar Lock</span>
+                            </div>
+                        </div>
+
+                        <!-- Fitur 12 -->
+                        <div class="feature-card" data-category="report">
+                            <div class="feature-card-header">
+                                <div class="feature-icon"><i class="fas fa-file-invoice"></i></div>
+                                <div class="feature-card-title-group">
+                                    <span class="feature-cat-tag">Laporan &amp; Data</span>
+                                    <h4 class="feature-title">Analitik Interaktif &amp; Ekspor Resmi Berlogo Tubankab</h4>
+                                </div>
+                            </div>
+                            <p class="feature-desc">
+                                Modul pelaporan menyeluruh dengan grafik dinamis (Bar, Line, Pie/Donut Chart). Menghasilkan dokumen resmi dalam format PDF berlogo Kabupaten Tuban siap cetak dan lembar kerja Excel (.xlsx) dengan stempel waktu WIB untuk 4 kategori laporan.
+                            </p>
+                            <div class="feature-tech-tags">
+                                <span class="tech-tag">QuestPDF</span>
+                                <span class="tech-tag">ClosedXML</span>
+                                <span class="tech-tag">Chart.js Interaktif</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Arsitektur Teknologi & Nilai Manfaat Layanan Publik -->
+                <div class="section-box" id="arsitektur-teknis">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <div class="section-icon-box"><i class="fas fa-microchip"></i></div>
+                            <div>
+                                <h3 class="section-title">Arsitektur Teknologi Sistem</h3>
+                                <p class="section-desc">Kerangka kerja, pustaka perangkat lunak, dan standar teknologi yang menopang keandalan PC Management System.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="arch-grid">
+                        <div class="arch-card">
+                            <div class="arch-card-header">
+                                <i class="fas fa-server" style="color: var(--primary-color);"></i>
+                                <span>Lapisan Server &amp; API</span>
+                            </div>
+                            <ul class="arch-list">
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>.NET 10.0 LTS</strong> (High-Performance Runtime)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>ASP.NET Core Web API</strong> (RESTful Endpoints)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>SignalR WebSockets</strong> (Full-Duplex RPC)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>JWT Bearer Authentication</strong> (Token Security)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>Entity Framework Core</strong> (ORM Data Access)</li>
+                            </ul>
+                        </div>
+
+                        <div class="arch-card">
+                            <div class="arch-card-header">
+                                <i class="fas fa-display" style="color: var(--secondary-color);"></i>
+                                <span>Lapisan Desktop Client</span>
+                            </div>
+                            <ul class="arch-list">
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>WPF Native (.NET 10)</strong> (XAML Hardware Accelerated)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>Windows API Hooks</strong> (WH_KEYBOARD_LL)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>UDP Socket Discovery</strong> (Auto IP Detector)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>PMS.Watchdog</strong> (Independent Guardian Process)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>WMI Telemetry</strong> (Hardware Serial &amp; Specs)</li>
+                            </ul>
+                        </div>
+
+                        <div class="arch-card">
+                            <div class="arch-card-header">
+                                <i class="fas fa-palette" style="color: var(--accent-color);"></i>
+                                <span>Lapisan Web Admin UI</span>
+                            </div>
+                            <ul class="arch-list">
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>HTML5 Semantic &amp; Vanilla JS</strong> (Lightweight SPA)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>CSS Custom Properties</strong> (Dark &amp; Light Theme)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>Chart.js 4.5</strong> (Bar, Line &amp; Pie Visualizer)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>FontAwesome 6 &amp; Inter Font</strong> (Modern Icons &amp; Typography)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>Responsive Layout</strong> (Desktop, Tablet &amp; Mobile)</li>
+                            </ul>
+                        </div>
+
+                        <div class="arch-card">
+                            <div class="arch-card-header">
+                                <i class="fas fa-file-pdf" style="color: var(--danger-color);"></i>
+                                <span>Mesin Data &amp; Dokumen</span>
+                            </div>
+                            <ul class="arch-list">
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>SQLite Database</strong> (Embedded ACID Compliant)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>QuestPDF 2025</strong> (Vector PDF Engine Berlogo)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>ClosedXML</strong> (OpenXML Spreadsheet Generator)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>BCrypt.Net-Next</strong> (Work Factor 11 Salt Hash)</li>
+                                <li class="arch-item"><i class="fas fa-check"></i> <strong>Single-File Win-x64</strong> (Self-Contained Bundle)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Nilai Manfaat Layanan Publik -->
+                <div class="section-box" id="nilai-manfaat">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <div class="section-icon-box"><i class="fas fa-hand-holding-heart"></i></div>
+                            <div>
+                                <h3 class="section-title">Nilai Manfaat bagi Layanan Publik Perpustakaan</h3>
+                                <p class="section-desc">Dampak positif implementasi sistem terhadap pemustaka dan tata kelola fasilitas Perpustakaan Daerah Tuban.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="value-grid">
+                        <div class="value-card">
+                            <h4><i class="fas fa-scale-balanced" style="color: var(--primary-color);"></i> Keadilan Akses Fasilitas (Fair Access)</h4>
+                            <p>
+                                Sistem kuota harian otomatis menjamin seluruh pemustaka—baik pelajar, mahasiswa, maupun masyarakat umum—mendapatkan giliran akses komputer yang sama tanpa monopoli penggunaan.
+                            </p>
+                        </div>
+
+                        <div class="value-card green">
+                            <h4><i class="fas fa-shield-cat" style="color: var(--secondary-color);"></i> Perlindungan Aset &amp; Privasi Pemustaka</h4>
+                            <p>
+                                Komputer terlindungi dari modifikasi sistem yang tidak berizin, sementara data sesi dan aktivitas pengetikan pemustaka tetap terjaga kerahasiaannya sesuai etika layanan perpustakaan modern.
+                            </p>
+                        </div>
+
+                        <div class="value-card gold">
+                            <h4><i class="fas fa-lightbulb" style="color: var(--accent-color);"></i> Peningkatan Budaya Literasi &amp; Kesehatan</h4>
+                            <p>
+                                Balon quotes berkala menanamkan semangat literasi membaca dan mengingatkan pemustaka untuk menjaga kesehatan fisik selama berinteraksi dengan teknologi informasi.
+                            </p>
+                        </div>
+
+                        <div class="value-card blue">
+                            <h4><i class="fas fa-chart-column" style="color: var(--info-color);"></i> Akuntabilitas Pelaporan Berbasis Data</h4>
+                            <p>
+                                Laporan resmi berstempel waktu WIB memudahkan pimpinan dan staf perpustakaan dalam menganalisis tingkat utilisasi komputer serta profil demografi pengunjung secara akurat.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Jangan Lupakan Kami -->
+                <div class="section-box" id="jangan-lupakan-kami">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <div class="section-icon-box" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Jangan Lupakan Kami</h3>
+                                <p class="section-desc">Dokumentasi otentik, memori kebersamaan, dan jejak perjuangan tim pengembang selama bertugas di Perpustakaan Umum Daerah Kabupaten Tuban.</p>
+                            </div>
+                        </div>
+                        <div class="section-meta-pill" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; border-color: rgba(239, 68, 68, 0.25);">
+                            <i class="fas fa-camera"></i> 8 Dokumentasi Lapangan
+                        </div>
+                    </div>
+
+                    <!-- Heartfelt Dedication Card -->
+                    <div class="memory-quote-card">
+                        <div class="memory-quote-icon"><i class="fas fa-quote-left"></i></div>
+                        <div class="memory-quote-text">
+                            "Di balik setiap baris instruksi arsitektur sistem, tata kelola sesi yang rapi, dan keamanan workstation perpustakaan, tersimpan kenangan berharga, tawa, rehat beralas rumput, kopi dan suplemen energi larut malam, serta ikhtiar tulus kami. Sebuah karya kecil yang kami tinggalkan dengan bangga untuk kemajuan literasi masyarakat Tuban. Jangan lupakan kami dan kisah di balik lahirnya sistem ini."
+                        </div>
+                        <div class="memory-quote-author">
+                            <i class="fas fa-user-graduate"></i> Tim Mahasiswa Pengembang &bull; Perpustakaan Umum Daerah Kabupaten Tuban
+                        </div>
+                    </div>
+
+                    <!-- Photo Gallery Grid -->
+                    <div class="photo-gallery-grid">
+                        <!-- Foto 1 -->
+                        <div class="photo-card" onclick="openLightbox(0)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> 01 Sep 2026</span>
+                                <img src="./dokumentasi/IMG-20260901-WA0039.jpg.jpeg" alt="Garda Terdepan Meja Pelayanan" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Garda Terdepan Meja Pelayanan</h4>
+                                <p class="photo-card-desc">Tim pengembang berpose di meja pelayanan utama Perpustakaan Umum Daerah Kabupaten Tuban saat memulai analisis kebutuhan sistem manajemen workstation.</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-map-marker-alt"></i> Meja Resepsionis Utama</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto 2 -->
+                        <div class="photo-card" onclick="openLightbox(1)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> 01 Sep 2026</span>
+                                <img src="./dokumentasi/IMG-20260901-WA0019.jpg.jpeg" alt="Sinergi Hangat Bersama Staf Perpustakaan" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Sinergi Hangat &amp; Salam Literasi</h4>
+                                <p class="photo-card-desc">Momen kebersamaan dan sambutan hangat staf senior perpustakaan menyambut tim pengembang dengan gestur salam literasi khas Kabupaten Tuban.</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-users"></i> Kolaborasi Tim &amp; Staf</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto 3 -->
+                        <div class="photo-card" onclick="openLightbox(2)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> September 2026</span>
+                                <img src="./dokumentasi/Gambar1.png" alt="Riset &amp; Koding di Area Baca Anak" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Riset &amp; Koding di Area Baca Anak</h4>
+                                <p class="photo-card-desc">Duduk bersila di karpet warna-warni area literasi anak sembari memilah tumpukan buku dan merancang arsitektur antarmuka aplikasi klien.</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-book-open"></i> Ruang Literasi Anak</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto 4 -->
+                        <div class="photo-card" onclick="openLightbox(3)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> 16 Sep 2026</span>
+                                <img src="./dokumentasi/IMG-20260916-WA0016.jpg.jpeg" alt="Rehat Teduh di Bawah Rumput Hijau" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Rehat Teduh di Beralas Rumput Hijau</h4>
+                                <p class="photo-card-desc">Saat pikiran butuh jeda dari rumitnya logika algoritma dan alur socket SignalR, rumput sintetis di pekarangan luar MPP jadi tempat istirahat paling nyaman.</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-leaf"></i> Halaman Luar Perpustakaan</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto 5 -->
+                        <div class="photo-card" onclick="openLightbox(4)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> 18 Sep 2026</span>
+                                <img src="./dokumentasi/IMG-20260918-WA0008.jpg.jpeg" alt="Lembur Ditemani Sebotol Energi" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Teman Lembur: Sebotol Suplemen Energi</h4>
+                                <p class="photo-card-desc">Terlelap sejenak di meja loker dengan sebotol Kratingdaeng di samping tangan, meregangkan lelah demi menuntaskan bug keamanan dan proteksi sistem.</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-mug-hot"></i> Area Loker &amp; Kiosk</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto 6 -->
+                        <div class="photo-card" onclick="openLightbox(5)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> 18 Sep 2026</span>
+                                <img src="./dokumentasi/IMG-20260918-WA0013.jpg.jpeg" alt="Potret Nyata Ketekunan Mahasiswa" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Potret Ketekunan Tanpa Kenal Lelah</h4>
+                                <p class="photo-card-desc">Sudut pandang potret perjuangan yang membuktikan dedikasi total mahasiswa pengembang untuk mempersembahkan yang terbaik bagi institusi.</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-fire"></i> Semangat Pengembang</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto 7 -->
+                        <div class="photo-card" onclick="openLightbox(6)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> 09 Okt 2026</span>
+                                <img src="./dokumentasi/20261009_150847.jpg.jpeg" alt="Uji Lapangan &amp; Workstation AIP" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Pengujian Workstation &amp; Anjungan AIP</h4>
+                                <p class="photo-card-desc">Memantau jalannya sistem dan kesiapan operasional tepat di workstation komputer di samping Anjungan Informasi Perpustakaan (AIP).</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-desktop"></i> Workstation Pemustaka</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Foto 8 -->
+                        <div class="photo-card" onclick="openLightbox(7)">
+                            <div class="photo-thumb-wrapper">
+                                <span class="photo-overlay-badge"><i class="fas fa-calendar-day"></i> 16 Okt 2026 &bull; 23:14 WIB</span>
+                                <img src="./dokumentasi/20261016_231459.jpg.jpeg" alt="Ngoding Larut Malam: Mantap Siap Rilis!" loading="lazy">
+                                <div class="photo-zoom-hint" title="Perbesar Foto"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <div class="photo-info">
+                                <h4 class="photo-card-title">Ngoding Larut Malam: Mantap Siap Rilis!</h4>
+                                <p class="photo-card-desc">Pukul 23:14 WIB di depan monitor berselimut kode C# PC Management System. Lelah perjuangan terbayar tuntas dengan jempol tanda mantap dan siap melayani.</p>
+                                <div class="photo-card-footer">
+                                    <span><i class="fas fa-code"></i> IDE &amp; Kode Sumber</span>
+                                    <span><i class="fas fa-magnifying-glass-plus"></i> Perbesar</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lightbox Modal for Photo Gallery -->
+    <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox()">
+        <div class="lightbox-container" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightbox()" title="Tutup (Esc)"><i class="fas fa-times"></i></button>
+            <button class="lightbox-nav-btn prev" onclick="prevLightbox(event)" title="Foto Sebelumnya (Panah Kiri)"><i class="fas fa-chevron-left"></i></button>
+            <button class="lightbox-nav-btn next" onclick="nextLightbox(event)" title="Foto Berikutnya (Panah Kanan)"><i class="fas fa-chevron-right"></i></button>
+            
+            <img id="lightboxImg" class="lightbox-image" src="" alt="Dokumentasi">
+            
+            <div class="lightbox-caption">
+                <span id="lightboxBadge" class="lightbox-badge"></span>
+                <h4 id="lightboxTitle"></h4>
+                <p id="lightboxDesc"></p>
+                <div id="lightboxCounter" class="lightbox-counter"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./admin-shell.js?v=16"></script>
+    <script src="./admin-id.js?v=2"></script>
+    <script>
+        // Photo Gallery Lightbox Modal
+        const photoGalleryData = [
+            {
+                src: './dokumentasi/IMG-20260901-WA0039.jpg.jpeg',
+                badge: '01 September 2026 • Meja Resepsionis',
+                title: 'Garda Terdepan Meja Pelayanan',
+                desc: 'Tim pengembang di meja pelayanan utama Perpustakaan Umum Daerah Kabupaten Tuban saat memulai analisis kebutuhan sistem manajemen workstation.'
+            },
+            {
+                src: './dokumentasi/IMG-20260901-WA0019.jpg.jpeg',
+                badge: '01 September 2026 • Salam Literasi',
+                title: 'Sinergi Hangat & Salam Literasi',
+                desc: 'Momen kebersamaan dan sambutan hangat staf senior perpustakaan menyambut tim pengembang dengan gestur salam literasi khas Kabupaten Tuban.'
+            },
+            {
+                src: './dokumentasi/Gambar1.png',
+                badge: 'September 2026 • Area Baca Anak',
+                title: 'Riset & Koding di Area Baca Anak',
+                desc: 'Duduk bersila di karpet warna-warni area literasi anak sembari memilah tumpukan buku dan merancang arsitektur antarmuka aplikasi klien.'
+            },
+            {
+                src: './dokumentasi/IMG-20260916-WA0016.jpg.jpeg',
+                badge: '16 September 2026 • Rehat Sejenak',
+                title: 'Rehat Teduh di Beralas Rumput Hijau',
+                desc: 'Saat pikiran butuh jeda dari rumitnya logika algoritma dan alur socket SignalR, rumput sintetis di pekarangan luar MPP jadi tempat istirahat paling nyaman.'
+            },
+            {
+                src: './dokumentasi/IMG-20260918-WA0008.jpg.jpeg',
+                badge: '18 September 2026 • Lembur Pengembang',
+                title: 'Teman Lembur: Sebotol Suplemen Energi',
+                desc: 'Terlelap sejenak di meja loker dengan sebotol Kratingdaeng di samping tangan, meregangkan lelah demi menuntaskan bug keamanan dan proteksi sistem.'
+            },
+            {
+                src: './dokumentasi/IMG-20260918-WA0013.jpg.jpeg',
+                badge: '18 September 2026 • Dedikasi Penggarapan',
+                title: 'Potret Ketekunan Tanpa Kenal Lelah',
+                desc: 'Sudut pandang potret perjuangan yang membuktikan dedikasi total mahasiswa pengembang untuk mempersembahkan yang terbaik bagi institusi.'
+            },
+            {
+                src: './dokumentasi/20261009_150847.jpg.jpeg',
+                badge: '09 Oktober 2026 • Workstation & Kiosk AIP',
+                title: 'Pengujian Workstation & Anjungan AIP',
+                desc: 'Memantau jalannya sistem dan kesiapan operasional tepat di workstation komputer di samping Anjungan Informasi Perpustakaan (AIP).'
+            },
+            {
+                src: './dokumentasi/20261016_231459.jpg.jpeg',
+                badge: '16 Oktober 2026 • 23:14 WIB',
+                title: 'Ngoding Larut Malam: Mantap Siap Rilis!',
+                desc: 'Pukul 23:14 WIB di depan monitor berselimut kode C# PC Management System. Lelah perjuangan terbayar tuntas dengan jempol tanda mantap dan siap melayani.'
+            }
+        ];
+
+        let currentLightboxIndex = 0;
+
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightboxContent();
+            const modal = document.getElementById('lightboxModal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightboxModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function updateLightboxContent() {
+            const item = photoGalleryData[currentLightboxIndex];
+            if (!item) return;
+            const img = document.getElementById('lightboxImg');
+            const badge = document.getElementById('lightboxBadge');
+            const title = document.getElementById('lightboxTitle');
+            const desc = document.getElementById('lightboxDesc');
+            const counter = document.getElementById('lightboxCounter');
+
+            if (img) img.src = item.src;
+            if (badge) badge.textContent = item.badge;
+            if (title) title.textContent = item.title;
+            if (desc) desc.textContent = item.desc;
+            if (counter) counter.textContent = `${currentLightboxIndex + 1} / ${photoGalleryData.length}`;
+        }
+
+        function nextLightbox(e) {
+            if (e) e.stopPropagation();
+            currentLightboxIndex = (currentLightboxIndex + 1) % photoGalleryData.length;
+            updateLightboxContent();
+        }
+
+        function prevLightbox(e) {
+            if (e) e.stopPropagation();
+            currentLightboxIndex = (currentLightboxIndex - 1 + photoGalleryData.length) % photoGalleryData.length;
+            updateLightboxContent();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('lightboxModal');
+            if (modal && modal.classList.contains('active')) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') nextLightbox();
+                if (e.key === 'ArrowLeft') prevLightbox();
+            }
+        });
+        // Theme Management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const themeIcon = document.getElementById('themeIcon');
+            if (themeIcon) {
+                themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            const sidebar = document.getElementById('sidebar');
+            const navToggle = document.querySelector('.nav-toggle');
+            if (window.innerWidth <= 1024 &&
+                sidebar &&
+                navToggle &&
+                !sidebar.contains(e.target) &&
+                !navToggle.contains(e.target) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Filter and Search tabs functionality
+        function setupFiltering() {
+            const tabButtons = document.querySelectorAll('#filterTabs .tab-btn');
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tabButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    filterCards();
+                });
+            });
+        }
+
+        function filterCards() {
+            const activeTab = document.querySelector('#filterTabs .tab-btn.active');
+            const categoryFilter = activeTab ? activeTab.getAttribute('data-filter') : 'all';
+            const searchQuery = (document.getElementById('searchFilter').value || '').toLowerCase().trim();
+            const items = document.querySelectorAll('#featuresGrid .feature-card');
+
+            items.forEach(item => {
+                const itemCategory = item.getAttribute('data-category') || '';
+                const itemText = item.textContent.toLowerCase();
+
+                const matchesCategory = (categoryFilter === 'all') || (itemCategory === categoryFilter);
+                const matchesSearch = !searchQuery || itemText.includes(searchQuery);
+
+                if (matchesCategory && matchesSearch) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+            setupFiltering();
+        });
+    </script>
+</body>
+</html>

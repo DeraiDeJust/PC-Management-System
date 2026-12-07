@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Sistem - PC Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2f6796;
+            --primary-dark: #24547e;
+            --secondary-color: #3a8b70;
+            --accent-color: #c58732;
+            --danger-color: #b94b48;
+            --warning-color: #c58732;
+            --success-color: #39856b;
+            --info-color: #397ca7;
+
+            --bg-primary: #e8edf2;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #edf1f5;
+            --text-primary: #29363f;
+            --text-secondary: #586873;
+            --text-tertiary: #84919a;
+            --border-color: #cbd4dc;
+            --sidebar-width: 220px;
+            --transition: all 0.2s ease;
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Fixed Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 112px;
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - 112px);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            background: #202d32;
+            overflow-y: auto;
+            box-shadow: none;
+            transition: var(--transition);
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            min-height: 100vh;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            padding-top: 112px;
+            background: var(--bg-primary);
+            transition: var(--transition);
+        }
+
+        /* Sticky Header */
+        .header {
+            position: sticky;
+            top: 112px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 58px;
+            padding: 10px 24px;
+            background: #e8edf2;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body[data-theme="dark"] .header {
+            background: var(--bg-primary) !important;
+            border-bottom-color: var(--border-color);
+        }
+
+        .header-title h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .header-title .breadcrumb {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        body[data-theme="dark"] .theme-toggle {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .content {
+            flex: 1;
+            width: 100%;
+            padding: 18px 24px 36px;
+        }
+
+        /* Top Toolbar Strip */
+        .top-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgb(28 43 52 / 8%);
+        }
+
+        body[data-theme="dark"] .top-toolbar {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .selector-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 360px;
+            max-width: 540px;
+        }
+
+        .selector-box label {
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .client-dropdown {
+            flex: 1;
+            min-height: 36px;
+            padding: 6px 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .client-dropdown:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(47, 103, 150, 0.2);
+        }
+
+        body[data-theme="dark"] .client-dropdown {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Standard Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 36px;
+            padding: 0 14px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.825rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            border-color: var(--primary-color) !important;
+            background: var(--primary-color) !important;
+            color: #ffffff !important;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark) !important;
+            border-color: var(--primary-dark) !important;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-sm {
+            min-height: 30px;
+            padding: 0 10px;
+            font-size: 0.775rem;
+        }
+
+        .btn-warning {
+            border-color: #d97706 !important;
+            background: #d97706 !important;
+            color: #ffffff !important;
+        }
+        .btn-warning:hover:not(:disabled) {
+            background: #b45309 !important;
+        }
+
+        .btn-success {
+            border-color: #15803d !important;
+            background: #15803d !important;
+            color: #ffffff !important;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #166534 !important;
+        }
+
+        body[data-theme="dark"] .btn:not(.btn-primary):not(.btn-warning):not(.btn-success) {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        /* Client Overview Banner Card */
+        .client-overview-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgb(28 43 52 / 8%);
+        }
+
+        body[data-theme="dark"] .client-overview-card {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .client-overview-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .client-identity {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1 1 450px;
+        }
+
+        .client-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 6px;
+            background: rgba(47, 103, 150, 0.12);
+            color: var(--primary-color);
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .client-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .client-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .client-name-row h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .client-specs-pills {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .client-specs-pills strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 9px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .status-badge.online {
+            background: rgba(34, 197, 94, 0.15);
+            color: #16a34a;
+        }
+
+        .status-badge.offline {
+            background: rgba(239, 68, 68, 0.15);
+            color: #dc2626;
+        }
+
+        .status-badge.session {
+            background: rgba(59, 130, 246, 0.15);
+            color: #2563eb;
+        }
+
+        .status-badge.locked {
+            background: rgba(245, 158, 11, 0.15);
+            color: #d97706;
+        }
+
+        .client-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 11px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .alert-body {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .alert-dismiss {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.6;
+            line-height: 1;
+            padding: 0 4px;
+        }
+        .alert-dismiss:hover { opacity: 1; }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #f87171;
+        }
+        body[data-theme="dark"] .alert-danger {
+            background: #450a0a;
+            color: #fca5a5;
+            border-color: #7f1d1d;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        body[data-theme="dark"] .alert-success {
+            background: #052e16;
+            color: #86efac;
+            border-color: #14532d;
+        }
+
+        .alert-info {
+            background: #e0f2fe;
+            color: #075985;
+            border: 1px solid #7dd3fc;
+        }
+        body[data-theme="dark"] .alert-info {
+            background: #082f49;
+            color: #7dd3fc;
+            border-color: #0369a1;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+        body[data-theme="dark"] .alert-warning {
+            background: #451a03;
+            color: #fcd34d;
+            border-color: #78350f;
+        }
+
+        /* 4 Top Metric Cards */
+        .system-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 1100px) {
+            .system-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .system-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 14px 18px;
+            box-shadow: 0 1px 2px rgb(28 43 52 / 8%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        body[data-theme="dark"] .metric-card {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .metric-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .metric-icon-wrap {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            display: grid;
+            place-items: center;
+            background: rgba(47, 103, 150, 0.1);
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.15;
+            margin-bottom: 2px;
+        }
+
+        .metric-subtext {
+            font-size: 0.775rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success-color);
+            transition: width 0.35s ease;
+            border-radius: 3px;
+        }
+
+        .progress-fill.warning {
+            background: var(--warning-color);
+        }
+
+        .progress-fill.danger {
+            background: var(--danger-color);
+        }
+
+        /* 6 Detailed Specification Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgb(28 43 52 / 8%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        body[data-theme="dark"] .info-card {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .info-card-header {
+            padding: 12px 16px;
+            border-top: 3px solid #3979a7;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 0.925rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .info-card-content {
+            padding: 14px 16px;
+            flex: 1;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .info-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+            max-width: 65%;
+        }
+
+        .drive-block {
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .drive-block:last-child {
+            border-bottom: none;
+        }
+
+        .drive-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 3px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        .drive-sub {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.775rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .adapter-block {
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .adapter-block:last-child {
+            border-bottom: none;
+        }
+
+        .adapter-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-primary);
+        }
+
+        /* Bottom Footer Strip */
+        .bottom-footer-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.825rem;
+            padding: 12px 18px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgb(28 43 52 / 8%);
+        }
+
+        body[data-theme="dark"] .bottom-footer-bar {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .auto-refresh-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .auto-refresh-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .last-updated {
+            color: var(--text-secondary);
+            font-size: 0.825rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .loading-state {
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 0.75rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Print Styles */
+        @media print {
+            .brand-banner, .sidebar, .header-actions, .top-toolbar, .client-actions-group, .bottom-footer-bar, .theme-toggle, .nav-toggle {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding-top: 0 !important;
+            }
+            .header {
+                position: static !important;
+                border-bottom: 2px solid #000 !important;
+            }
+            .client-overview-card, .info-card, .metric-card {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+                break-inside: avoid;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="./cafe-admin-theme.css?v=26">
+</head>
+<body data-theme="light">
+    <div class="admin-container">
+        <!-- Top banner handled by theme -->
+        <header class="brand-banner">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-desktop"></i></div>
+            <div class="brand-copy">
+                <strong>PC MANAGEMENT SYSTEM</strong>
+                <span>Perpustakaan Daerah Tuban</span>
+            </div>
+        </header>
+
+        <!-- Mobile Navigation Toggle -->
+        <button class="nav-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="nav-section" aria-label="Main">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/index.html?v=5" class="nav-item" data-nav-key="dashboard">
+                    <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/index.html?section=clients&v=5" class="nav-item" data-nav-key="clients">
+                    <i class="fas fa-desktop" aria-hidden="true"></i>
+                    <span>Komputer</span><span class="badge" id="onlineClients">0</span>
+                </a>
+                <a href="/admin/index.html?section=sessions&v=5" class="nav-item" data-nav-key="sessions">
+                    <i class="fas fa-clock" aria-hidden="true"></i>
+                    <span>Sesi</span><span class="badge" id="activeSessionsBadge">0</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section" aria-label="Management">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/user-management.html?v=5" class="nav-item" data-nav-key="users">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                    <span>Pengguna</span>
+                </a>
+                <a href="/admin/time-management.html?v=3" class="nav-item" data-nav-key="time-management">
+                    <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                    <span>Waktu</span>
+                </a>
+                <a href="/admin/reports.html?v=7" class="nav-item" data-nav-key="reports">
+                    <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                    <span>Laporan</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section" aria-label="Control">
+                <div class="nav-section-title">Control</div>
+                <a href="/admin/view-screen.html?v=5" class="nav-item" data-nav-key="view-screen">
+                    <i class="fas fa-desktop" aria-hidden="true"></i>
+                    <span>Lihat Layar</span>
+                </a>
+                <a href="/admin/restrictions.html?v=3" class="nav-item" data-nav-key="restrictions">
+                    <i class="fas fa-ban" aria-hidden="true"></i>
+                    <span>Pembatasan</span>
+                </a>
+                <a href="/admin/system-info.html?v=7" class="nav-item active" data-nav-key="system-info">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    <span>Info Sistem</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section" aria-label="Tentang">
+                <div class="nav-section-title">Tentang</div>
+                <a href="/admin/about.html?v=1" class="nav-item" data-nav-key="about">
+                    <i class="fas fa-code-branch" aria-hidden="true"></i>
+                    <span>Tentang Proyek</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-title">
+                    <div>
+                        <h1>Informasi Sistem</h1>
+                        <div class="breadcrumb">Admin / Kontrol / Info Sistem</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" type="button" title="Ganti Tema">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Top Toolbar Strip -->
+                <div class="top-toolbar">
+                    <div class="selector-box">
+                        <label for="clientSelect"><i class="fas fa-desktop"></i> Komputer:</label>
+                        <select id="clientSelect" class="client-dropdown" onchange="onClientSelected()">
+                            <option value="">Memuat daftar komputer...</option>
+                        </select>
+                        <button class="btn btn-outline" type="button" onclick="loadClientOptions(true)" title="Segarkan daftar">
+                            <i class="fas fa-rotate"></i>
+                        </button>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="copySpecsBtn" type="button" onclick="copySpecsToClipboard()" title="Salin spesifikasi ke papan klip">
+                            <i class="fas fa-copy"></i> <span>Salin Info</span>
+                        </button>
+                        <button class="btn btn-outline" id="printBtn" type="button" onclick="window.print()" title="Cetak spesifikasi sistem">
+                            <i class="fas fa-print"></i> <span>Cetak</span>
+                        </button>
+                        <button class="btn btn-primary" id="refreshBtn" type="button" onclick="handleManualRefresh()" title="Muat ulang informasi sistem">
+                            <i class="fas fa-rotate" id="refreshIcon"></i> <span id="refreshBtnText">Muat Ulang</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alerts / Banners -->
+                <div class="alert alert-danger" id="error-message" style="display: none;">
+                    <div class="alert-body">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span id="error-text"></span>
+                    </div>
+                    <button class="alert-dismiss" onclick="hideError()">&times;</button>
+                </div>
+
+                <div class="alert alert-success" id="success-message" style="display: none;">
+                    <div class="alert-body">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="success-text"></span>
+                    </div>
+                    <button class="alert-dismiss" onclick="hideSuccess()">&times;</button>
+                </div>
+
+                <div class="alert alert-info" id="cached-banner" style="display: none;">
+                    <div class="alert-body">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="cached-banner-text">Menampilkan spesifikasi sistem terakhir yang tersimpan di server. Komputer saat ini sedang offline.</span>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning" id="offline-banner" style="display: none;">
+                    <div class="alert-body">
+                        <i class="fas fa-power-off"></i>
+                        <span>Komputer saat ini <strong>Offline (Mati)</strong>. Data beban real-time (CPU & RAM) akan diperbarui otomatis saat komputer agen aktif.</span>
+                    </div>
+                </div>
+
+                <!-- Client Overview Banner Card -->
+                <div class="client-overview-card" id="client-overview">
+                    <div class="client-overview-body">
+                        <div class="client-identity">
+                            <div class="client-avatar">
+                                <i class="fas fa-desktop"></i>
+                            </div>
+                            <div class="client-meta">
+                                <div class="client-name-row">
+                                    <h2 id="detail-name">Pilih Komputer</h2>
+                                    <span id="detail-status" class="status-badge offline">⚪ Mati (Offline)</span>
+                                </div>
+                                <div class="client-specs-pills">
+                                    <span><i class="fas fa-network-wired"></i> IP: <strong id="detail-ip">-</strong></span>
+                                    <span><i class="fas fa-fingerprint"></i> MAC: <strong id="detail-mac">-</strong></span>
+                                    <span><i class="far fa-clock"></i> Terakhir Terlihat: <strong id="detail-lastseen">-</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="client-actions-group">
+                            <a id="actionViewScreen" href="#" class="btn btn-outline btn-sm" target="_blank" title="Buka tampilan layar">
+                                <i class="fas fa-eye"></i> Lihat Layar
+                            </a>
+                            <button type="button" class="btn btn-warning btn-sm" onclick="lockCurrentClient()" title="Kunci komputer">
+                                <i class="fas fa-lock"></i> Kunci
+                            </button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="unlockCurrentClient()" title="Buka kunci komputer">
+                                <i class="fas fa-unlock"></i> Buka Kunci
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State placeholder -->
+                <div id="loading-state" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <div style="font-weight: 700; margin-bottom: 0.25rem; color: var(--text-primary); font-size: 1rem;">Menghubungi Komputer Client...</div>
+                    <div style="font-size: 0.825rem; color: var(--text-secondary);">Mengambil parameter perangkat keras, prosesor, memori, partisi disk, dan adapter jaringan.</div>
+                </div>
+
+                <!-- System Metrics Overview (4 Top Cards) -->
+                <div class="system-metrics" id="system-metrics">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Penggunaan CPU</span>
+                            <div class="metric-icon-wrap"><i class="fas fa-microchip"></i></div>
+                        </div>
+                        <div class="metric-value" id="cpu-usage-metric">0%</div>
+                        <div class="metric-subtext" id="cpu-subtext">Beban Kerja Prosesor</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="cpu-progress" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Penggunaan RAM</span>
+                            <div class="metric-icon-wrap"><i class="fas fa-memory"></i></div>
+                        </div>
+                        <div class="metric-value" id="memory-usage-metric">0%</div>
+                        <div class="metric-subtext" id="memory-subtext">0 GB / 0 GB Terpakai</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="memory-progress" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Penyimpanan (Disk)</span>
+                            <div class="metric-icon-wrap"><i class="fas fa-hdd"></i></div>
+                        </div>
+                        <div class="metric-value" id="disk-usage-metric">0%</div>
+                        <div class="metric-subtext" id="disk-subtext">Partisi Utama</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="disk-progress" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Waktu Aktif (Uptime)</span>
+                            <div class="metric-icon-wrap"><i class="fas fa-clock"></i></div>
+                        </div>
+                        <div class="metric-value" id="uptime-metric" style="font-size: 1.5rem;">-</div>
+                        <div class="metric-subtext">Durasi Sejak Booting Terakhir</div>
+                    </div>
+                </div>
+
+                <!-- Detailed Information Grid (6 Cards) -->
+                <div class="info-grid" id="system-info-grid">
+                    <!-- Hardware Information -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <i class="fas fa-laptop" style="color: var(--primary-color);"></i>
+                            <span>Perangkat Keras (Hardware)</span>
+                        </div>
+                        <div class="info-card-content" id="hardware-info">
+                            <div style="color: var(--text-tertiary); font-size: 0.85rem; padding: 6px 0;">Memuat spesifikasi perangkat keras...</div>
+                        </div>
+                    </div>
+
+                    <!-- Operating System -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <i class="fab fa-windows" style="color: #0284c7;"></i>
+                            <span>Sistem Operasi (OS)</span>
+                        </div>
+                        <div class="info-card-content" id="os-info">
+                            <div style="color: var(--text-tertiary); font-size: 0.85rem; padding: 6px 0;">Memuat informasi sistem operasi...</div>
+                        </div>
+                    </div>
+
+                    <!-- Memory Information -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <i class="fas fa-memory" style="color: #10b981;"></i>
+                            <span>Detail Memori (RAM)</span>
+                        </div>
+                        <div class="info-card-content" id="memory-info">
+                            <div style="color: var(--text-tertiary); font-size: 0.85rem; padding: 6px 0;">Memuat kapasitas dan alokasi memori...</div>
+                        </div>
+                    </div>
+
+                    <!-- Disk Information -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <i class="fas fa-hdd" style="color: #f59e0b;"></i>
+                            <span>Partisi & Ruang Penyimpanan</span>
+                        </div>
+                        <div class="info-card-content" id="disk-info">
+                            <div style="color: var(--text-tertiary); font-size: 0.85rem; padding: 6px 0;">Memuat informasi partisi penyimpanan...</div>
+                        </div>
+                    </div>
+
+                    <!-- Network Information -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <i class="fas fa-network-wired" style="color: #6366f1;"></i>
+                            <span>Antarmuka Jaringan (Network)</span>
+                        </div>
+                        <div class="info-card-content" id="network-info">
+                            <div style="color: var(--text-tertiary); font-size: 0.85rem; padding: 6px 0;">Memuat kartu adapter jaringan...</div>
+                        </div>
+                    </div>
+
+                    <!-- Process & Agent -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <i class="fas fa-shield-alt" style="color: #ec4899;"></i>
+                            <span>Proses & Agen Desktop</span>
+                        </div>
+                        <div class="info-card-content" id="process-info">
+                            <div style="color: var(--text-tertiary); font-size: 0.85rem; padding: 6px 0;">Memuat status agen klien...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Footer Strip -->
+                <div class="bottom-footer-bar">
+                    <div class="auto-refresh-group">
+                        <label class="auto-refresh-label">
+                            <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()">
+                            <span>Perbarui Otomatis (Auto-refresh)</span>
+                        </label>
+                        <select id="refreshInterval" class="client-dropdown" style="width: auto; min-height: 30px; padding: 2px 8px;" onchange="updateRefreshInterval()">
+                            <option value="10000">10 Detik</option>
+                            <option value="30000" selected>30 Detik</option>
+                            <option value="60000">1 Menit</option>
+                            <option value="300000">5 Menit</option>
+                        </select>
+                    </div>
+
+                    <div class="last-updated" id="last-updated">
+                        <i class="far fa-clock"></i> Terakhir diperbarui: Belum pernah
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts: admin-shell and admin-id loaded before logic -->
+    <script src="./admin-shell.js?v=15"></script>
+    <script src="./admin-id.js?v=2"></script>
+    <script>
+        let currentClientId = null;
+        let autoRefreshInterval = null;
+        let currentRefreshRate = 30000;
+        let isLoading = false;
+        let lastFetchedSystemInfo = null;
+        let currentClientData = null;
+
+        // Theme management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const themeIcon = document.getElementById('themeIcon');
+            if (themeIcon) {
+                themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            const sidebar = document.getElementById('sidebar');
+            const navToggle = document.querySelector('.nav-toggle');
+            if (window.innerWidth <= 1024 &&
+                sidebar &&
+                navToggle &&
+                !sidebar.contains(e.target) &&
+                !navToggle.contains(e.target) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Initialize on DOM ready
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const cid = urlParams.get('clientId');
+            if (cid) {
+                currentClientId = parseInt(cid, 10);
+            }
+
+            // Listen to auth changes from admin-shell
+            window.addEventListener('admin:auth-changed', event => {
+                if (event.detail && event.detail.authenticated) {
+                    loadClientOptions(false);
+                } else {
+                    currentClientId = null;
+                    document.getElementById('clientSelect').innerHTML = '<option value="">-- Pilih komputer... --</option>';
+                    resetToEmpty();
+                }
+            });
+
+            // Initial load
+            loadClientOptions(false);
+        });
+
+        // Load list of clients into dropdown
+        async function loadClientOptions(forceRefresh) {
+            try {
+                const response = await fetch('/api/admin/clients');
+                if (!response.ok) {
+                    if (response.status === 401) return; // auth modal will handle
+                    throw new Error('Gagal memuat daftar komputer.');
+                }
+
+                const clients = await response.json();
+                const select = document.getElementById('clientSelect');
+                const previousVal = currentClientId || (select.value ? parseInt(select.value, 10) : null);
+
+                select.innerHTML = '<option value="">-- Pilih Komputer --</option>';
+                clients.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    const statusText = c.isOnline ? '🟢 Nyala' : '⚪ Mati';
+                    opt.textContent = `Komputer #${c.id} - ${c.name} (${statusText})`;
+                    select.appendChild(opt);
+                });
+
+                if (previousVal && clients.some(c => c.id === previousVal)) {
+                    select.value = previousVal;
+                    currentClientId = previousVal;
+                    await onClientSelected(forceRefresh);
+                } else if (currentClientId && !clients.some(c => c.id === currentClientId)) {
+                    showWarning(`Komputer #${currentClientId} tidak ditemukan dalam database.`);
+                    currentClientId = null;
+                    resetToEmpty();
+                } else if (!currentClientId && clients.length > 0) {
+                    // Auto-select first client so page is never empty!
+                    select.value = clients[0].id;
+                    currentClientId = clients[0].id;
+                    await onClientSelected(forceRefresh);
+                }
+            } catch (err) {
+                showError('Gagal memuat komputer: ' + err.message);
+            }
+        }
+
+        // Dropdown selection change
+        async function onClientSelected(forceRefresh = false) {
+            const select = document.getElementById('clientSelect');
+            const selectedVal = select.value;
+            currentClientId = selectedVal ? parseInt(selectedVal, 10) : null;
+
+            // Sync URL query param
+            const url = new URL(window.location.href);
+            if (currentClientId) {
+                url.searchParams.set('clientId', currentClientId);
+            } else {
+                url.searchParams.delete('clientId');
+            }
+            window.history.replaceState({}, '', url);
+
+            if (!currentClientId) {
+                resetToEmpty();
+                return;
+            }
+
+            // Update Quick Action links
+            document.getElementById('actionViewScreen').href = `/admin/view-screen.html?clientId=${currentClientId}`;
+
+            await loadClientDetails();
+            await fetchSystemInfo(false);
+
+            if (document.getElementById('autoRefresh').checked) {
+                startAutoRefresh();
+            }
+        }
+
+        // Fetch basic client information
+        async function loadClientDetails() {
+            if (!currentClientId) return;
+            try {
+                const response = await fetch(`/api/admin/clients/${currentClientId}`);
+                if (!response.ok) throw new Error('Gagal memuat detail komputer');
+
+                const client = await response.json();
+                currentClientData = client;
+
+                document.getElementById('detail-name').textContent = client.name || `Komputer #${client.id}`;
+                document.getElementById('detail-ip').textContent = client.ipAddress || '-';
+                document.getElementById('detail-mac').textContent = client.macAddress || '-';
+
+                const statusEl = document.getElementById('detail-status');
+                let badgeClass = 'offline';
+                let statusLabel = 'Mati (Offline)';
+
+                if (client.isOnline) {
+                    if (client.status === 3) {
+                        badgeClass = 'session';
+                        statusLabel = 'Dalam Sesi';
+                    } else if (client.status === 4) {
+                        badgeClass = 'locked';
+                        statusLabel = 'Terkunci';
+                    } else {
+                        badgeClass = 'online';
+                        statusLabel = 'Nyala (Online)';
+                    }
+                }
+
+                statusEl.className = `status-badge ${badgeClass}`;
+                statusEl.innerHTML = `<i class="fas fa-circle" style="font-size: 0.55rem;"></i> ${statusLabel}`;
+                document.getElementById('detail-lastseen').textContent = client.lastSeen ? new Date(client.lastSeen).toLocaleString('id-ID') : 'Belum pernah';
+            } catch (err) {
+                console.error('loadClientDetails error:', err);
+            }
+        }
+
+        // Fetch System Info from API
+        async function fetchSystemInfo(isAutoRefresh = false) {
+            if (!currentClientId || isLoading) return;
+
+            try {
+                isLoading = true;
+                setRefreshLoading(true);
+                if (!isAutoRefresh) {
+                    hideBanners();
+                    document.getElementById('loading-state').style.display = 'block';
+                }
+
+                const response = await fetch(`/api/admin/clients/${currentClientId}/system-info`);
+                document.getElementById('loading-state').style.display = 'none';
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const systemInfo = data.systemInfo || data;
+                    lastFetchedSystemInfo = systemInfo;
+
+                    displaySystemInfo(systemInfo);
+                    updateLastUpdated();
+
+                    if (systemInfo.isOnline === false || systemInfo.isCached || data.isCached) {
+                        document.getElementById('offline-banner').style.display = 'flex';
+                        document.getElementById('cached-banner').style.display = 'none';
+                    } else {
+                        document.getElementById('cached-banner').style.display = 'none';
+                        document.getElementById('offline-banner').style.display = 'none';
+                        if (!isAutoRefresh) {
+                            showSuccess('Informasi sistem berhasil diperbarui.');
+                        }
+                    }
+                } else {
+                    let errMessage = 'Gagal mengambil informasi sistem.';
+                    try {
+                        const errJson = await response.json();
+                        if (errJson && errJson.error) errMessage = errJson.error;
+                    } catch {
+                        const errText = await response.text();
+                        if (errText) errMessage = errText;
+                    }
+
+                    document.getElementById('offline-banner').style.display = 'flex';
+                }
+            } catch (err) {
+                document.getElementById('loading-state').style.display = 'none';
+                showError('Kesalahan jaringan: ' + err.message);
+            } finally {
+                isLoading = false;
+                setRefreshLoading(false);
+            }
+        }
+
+        // Render System Info to UI
+        function displaySystemInfo(systemInfo) {
+            // 1. Update Metrics
+            updateMetrics(systemInfo);
+
+            // 2. Hardware Information
+            const hw = systemInfo.hardware || {};
+            document.getElementById('hardware-info').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-signature" style="color: var(--primary-color);"></i> Nama Perangkat</span>
+                    <span class="info-value">${hw.computerName || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-industry" style="color: var(--primary-color);"></i> Manufaktur / Pabrikan</span>
+                    <span class="info-value">${hw.manufacturer || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-tag" style="color: var(--primary-color);"></i> Model</span>
+                    <span class="info-value">${hw.model || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-microchip" style="color: var(--primary-color);"></i> Prosesor (CPU)</span>
+                    <span class="info-value">${hw.processor || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-code-branch" style="color: var(--primary-color);"></i> Versi BIOS</span>
+                    <span class="info-value">${hw.biosVersion || '-'}</span>
+                </div>
+            `;
+
+            // 3. Operating System Information
+            const os = systemInfo.operatingSystem || {};
+            document.getElementById('os-info').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label"><i class="fab fa-windows" style="color: #0284c7;"></i> Sistem Operasi</span>
+                    <span class="info-value">${os.name || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-code" style="color: #0284c7;"></i> Versi / Build</span>
+                    <span class="info-value">${os.version || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-layer-group" style="color: #0284c7;"></i> Arsitektur</span>
+                    <span class="info-value">${os.architecture || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-calendar-alt" style="color: #0284c7;"></i> Tanggal Instalasi</span>
+                    <span class="info-value">${os.installDate || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-clock" style="color: #0284c7;"></i> Waktu Aktif (Uptime)</span>
+                    <span class="info-value">${os.uptime || '-'}</span>
+                </div>
+            `;
+
+            // 4. Memory Information
+            const mem = systemInfo.memory || {};
+            const totalBytes = mem.total || 0;
+            const usedBytes = mem.used || 0;
+            const availBytes = mem.available || 0;
+            const pctUsed = mem.percentageUsed || (totalBytes > 0 ? Math.round((usedBytes / totalBytes) * 100) : 0);
+
+            document.getElementById('memory-info').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-calculator" style="color: #10b981;"></i> Total Kapasitas</span>
+                    <span class="info-value">${formatBytes(totalBytes)}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-check-circle" style="color: #10b981;"></i> Memori Tersedia</span>
+                    <span class="info-value">${formatBytes(availBytes)}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-chart-pie" style="color: #f59e0b;"></i> Memori Terpakai</span>
+                    <span class="info-value">${formatBytes(usedBytes)}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-percentage" style="color: #10b981;"></i> Rasio Penggunaan</span>
+                    <span class="info-value">${pctUsed}%</span>
+                </div>
+                <div style="margin-top: 10px;">
+                    <div class="progress-bar">
+                        <div class="progress-fill ${pctUsed >= 85 ? 'danger' : (pctUsed >= 65 ? 'warning' : '')}" style="width: ${Math.min(100, pctUsed)}%;"></div>
+                    </div>
+                </div>
+            `;
+
+            // 5. Disk Drives (with individual visual progress bars per drive)
+            const drives = systemInfo.diskDrives || [];
+            if (drives.length > 0) {
+                document.getElementById('disk-info').innerHTML = drives.map(d => {
+                    const dPct = d.percentageUsed || (d.totalSize > 0 ? Math.round(((d.totalSize - d.freeSpace) / d.totalSize) * 100) : 0);
+                    return `
+                        <div class="drive-block">
+                            <div class="drive-header">
+                                <span><i class="fas fa-hdd" style="color: #f59e0b;"></i> Drive ${d.name} (${d.driveType || 'Lokal'})</span>
+                                <span class="info-value">${formatBytes(d.totalSize)}</span>
+                            </div>
+                            <div class="drive-sub">
+                                <span>Sisa: ${formatBytes(d.freeSpace)}</span>
+                                <span>Terpakai: ${dPct}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill ${dPct >= 90 ? 'danger' : (dPct >= 75 ? 'warning' : '')}" style="width: ${Math.min(100, dPct)}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                document.getElementById('disk-info').innerHTML = '<div style="color: var(--text-secondary); padding: 0.5rem 0; font-size: 0.85rem;">Informasi partisi disk akan disinkronkan saat komputer terhubung live.</div>';
+            }
+
+            // 6. Network Adapters
+            const adapters = systemInfo.networkAdapters || [];
+            if (adapters.length > 0) {
+                document.getElementById('network-info').innerHTML = adapters.map(a => {
+                    const isUp = String(a.status).toLowerCase().includes('up') || String(a.status).toLowerCase() === 'online';
+                    const ipParts = (a.ipAddress || '').split(',').map(s => s.trim()).filter(Boolean);
+                    const ipv4List = ipParts.filter(ip => !ip.includes(':'));
+                    const ipv6List = ipParts.filter(ip => ip.includes(':'));
+                    const displayIp = ipv4List.length > 0 ? ipv4List.join(', ') : (ipv6List[0] || '-');
+
+                    return `
+                        <div class="adapter-block">
+                            <div class="adapter-title">
+                                <span><i class="fas fa-network-wired" style="color: #6366f1;"></i> ${a.name}</span>
+                                <span class="status-badge ${isUp ? 'online' : 'offline'}" style="font-size: 0.725rem;">
+                                    ${isUp ? 'Terhubung' : 'Terputus'}
+                                </span>
+                            </div>
+                            <div class="info-item" style="padding: 4px 0;">
+                                <span class="info-label"><i class="fas fa-map-marker-alt"></i> IP Address</span>
+                                <span class="info-value">${displayIp}</span>
+                            </div>
+                            <div class="info-item" style="padding: 4px 0;">
+                                <span class="info-label"><i class="fas fa-fingerprint"></i> Alamat MAC</span>
+                                <span class="info-value">${a.macAddress || '-'}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                document.getElementById('network-info').innerHTML = '<div style="color: var(--text-secondary); padding: 0.5rem 0; font-size: 0.85rem;">Tidak ada informasi adapter jaringan.</div>';
+            }
+
+            // 7. Process & Agent
+            const proc = systemInfo.processes || {};
+            document.getElementById('process-info').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-cogs" style="color: #ec4899;"></i> Total Proses OS</span>
+                    <span class="info-value">${proc.total ?? (systemInfo.isOnline ? '-' : '0 (Offline)')}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-shield-alt" style="color: #ec4899;"></i> Agen Client</span>
+                    <span class="info-value" style="color: ${systemInfo.isOnline ? 'var(--success-color)' : 'var(--text-tertiary)'}; font-weight: 600;">${proc.clientAgentState || (systemInfo.isOnline ? 'Aktif (Running)' : 'Offline')}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-history" style="color: #ec4899;"></i> Status Data</span>
+                    <span class="info-value">${systemInfo.isOnline ? 'Langsung (Live)' : 'Tersimpan (Baseline/Offline)'}</span>
+                </div>
+            `;
+        }
+
+        // Metrics calculations
+        function updateMetrics(systemInfo) {
+            // CPU
+            const cpuUsage = Math.round(systemInfo.processor?.usagePercentage || 0);
+            document.getElementById('cpu-usage-metric').textContent = systemInfo.isOnline ? `${cpuUsage}%` : '0%';
+            document.getElementById('cpu-subtext').textContent = systemInfo.isOnline ? 'Beban Kerja Prosesor' : 'Offline';
+            setProgressBar('cpu-progress', cpuUsage);
+
+            // Memory
+            const mem = systemInfo.memory || {};
+            const memPct = Math.round(mem.percentageUsed || (mem.total > 0 ? (mem.used / mem.total * 100) : 0));
+            document.getElementById('memory-usage-metric').textContent = systemInfo.isOnline ? `${memPct}%` : '0%';
+            document.getElementById('memory-subtext').textContent = mem.total > 0 ? `${formatBytes(mem.used || 0)} / ${formatBytes(mem.total || 0)} Terpakai` : (systemInfo.isOnline ? '0 GB Terpakai' : 'Offline');
+            setProgressBar('memory-progress', memPct);
+
+            // Disk
+            const drives = systemInfo.diskDrives || [];
+            let diskPct = 0;
+            let totalDisk = 0;
+            let usedDisk = 0;
+            if (drives.length > 0) {
+                totalDisk = drives.reduce((sum, d) => sum + (d.totalSize || 0), 0);
+                const freeDisk = drives.reduce((sum, d) => sum + (d.freeSpace || 0), 0);
+                usedDisk = Math.max(0, totalDisk - freeDisk);
+                diskPct = totalDisk > 0 ? Math.round((usedDisk / totalDisk) * 100) : 0;
+            }
+            document.getElementById('disk-usage-metric').textContent = totalDisk > 0 ? `${diskPct}%` : '0%';
+            document.getElementById('disk-subtext').textContent = totalDisk > 0 ? `${formatBytes(usedDisk)} / ${formatBytes(totalDisk)} Terpakai` : (systemInfo.isOnline ? 'Partisi Utama' : 'Offline');
+            setProgressBar('disk-progress', diskPct);
+
+            // Uptime
+            const uptime = systemInfo.operatingSystem?.uptime || (systemInfo.isOnline ? '-' : 'Offline');
+            document.getElementById('uptime-metric').textContent = uptime;
+        }
+
+        function setProgressBar(elementId, percentage) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const clamped = Math.min(100, Math.max(0, percentage));
+            el.style.width = `${clamped}%`;
+            el.classList.remove('warning', 'danger');
+            if (clamped >= 85) el.classList.add('danger');
+            else if (clamped >= 65) el.classList.add('warning');
+        }
+
+        // Safe byte format
+        function formatBytes(bytes) {
+            if (!bytes || isNaN(bytes) || bytes <= 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+            const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Reset to initial empty state
+        function resetToEmpty() {
+            document.getElementById('detail-name').textContent = 'Pilih Komputer';
+            document.getElementById('detail-ip').textContent = '-';
+            document.getElementById('detail-mac').textContent = '-';
+            document.getElementById('detail-lastseen').textContent = '-';
+            document.getElementById('detail-status').className = 'status-badge offline';
+            document.getElementById('detail-status').innerHTML = '<i class="fas fa-circle" style="font-size: 0.55rem;"></i> Belum Dipilih';
+            document.getElementById('cpu-usage-metric').textContent = '0%';
+            document.getElementById('memory-usage-metric').textContent = '0%';
+            document.getElementById('disk-usage-metric').textContent = '0%';
+            document.getElementById('uptime-metric').textContent = '-';
+            setProgressBar('cpu-progress', 0);
+            setProgressBar('memory-progress', 0);
+            setProgressBar('disk-progress', 0);
+            hideBanners();
+        }
+
+        // Manual refresh button clicked
+        async function handleManualRefresh() {
+            if (currentClientId) {
+                await loadClientDetails();
+                await fetchSystemInfo(false);
+            } else {
+                await loadClientOptions(true);
+                showSuccess('Daftar komputer berhasil diperbarui.');
+            }
+        }
+
+        function setRefreshLoading(loading) {
+            const btn = document.getElementById('refreshBtn');
+            const icon = document.getElementById('refreshIcon');
+            const text = document.getElementById('refreshBtnText');
+            if (btn) btn.disabled = loading;
+            if (icon) {
+                icon.className = loading ? 'fas fa-spinner fa-spin' : 'fas fa-rotate';
+            }
+            if (text) {
+                text.textContent = loading ? 'Memuat...' : 'Muat Ulang';
+            }
+        }
+
+        // Auto Refresh
+        function toggleAutoRefresh() {
+            const chk = document.getElementById('autoRefresh');
+            if (chk.checked) startAutoRefresh();
+            else stopAutoRefresh();
+        }
+
+        function startAutoRefresh() {
+            stopAutoRefresh();
+            if (!currentClientId) return;
+            autoRefreshInterval = setInterval(() => {
+                fetchSystemInfo(true);
+            }, currentRefreshRate);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        function updateRefreshInterval() {
+            const sel = document.getElementById('refreshInterval');
+            currentRefreshRate = parseInt(sel.value, 10) || 30000;
+            if (document.getElementById('autoRefresh').checked) {
+                startAutoRefresh();
+            }
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('last-updated').innerHTML = `<i class="far fa-clock"></i> Terakhir diperbarui: ${now.toLocaleTimeString('id-ID')}`;
+        }
+
+        // Copy specs to clipboard
+        async function copySpecsToClipboard() {
+            if (!lastFetchedSystemInfo && !currentClientData) {
+                showWarning('Belum ada data sistem yang dimuat untuk disalin.');
+                return;
+            }
+
+            const c = currentClientData || {};
+            const sys = lastFetchedSystemInfo || {};
+            const hw = sys.hardware || {};
+            const os = sys.operatingSystem || {};
+            const mem = sys.memory || {};
+            const drives = sys.diskDrives || [];
+            const net = sys.networkAdapters || [];
+
+            const diskStr = drives.map(d => `${d.name}: Total ${formatBytes(d.totalSize)}, Sisa ${formatBytes(d.freeSpace)}`).join(' | ');
+            const netStr = net.map(n => `${n.name}: IP ${n.ipAddress || '-'} (MAC: ${n.macAddress || '-'})`).join(' | ');
+
+            const text = [
+                `=== SPESIFIKASI SISTEM: ${c.name || hw.computerName || 'KOMPUTER'} ===`,
+                `ID Klien     : ${c.id || currentClientId || '-'}`,
+                `Nama PC      : ${hw.computerName || c.name || '-'}`,
+                `Pabrikan     : ${hw.manufacturer || '-'} (${hw.model || '-'})`,
+                `Prosesor     : ${hw.processor || '-'}`,
+                `Sistem Ops   : ${os.name || '-'} ${os.architecture || ''} (Versi: ${os.version || '-'})`,
+                `Memori (RAM) : Total ${formatBytes(mem.total || 0)} (Terpakai ${formatBytes(mem.used || 0)})`,
+                `Penyimpanan  : ${diskStr || '-'}`,
+                `Jaringan     : ${netStr || '-'}`,
+                `Waktu Aktif  : ${os.uptime || '-'}`,
+                `Diambil Pada : ${new Date().toLocaleString('id-ID')}`,
+                `========================================`
+            ].join('\n');
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showSuccess('Spesifikasi sistem berhasil disalin ke papan klip (clipboard)!');
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showSuccess('Spesifikasi sistem berhasil disalin ke papan klip!');
+            }
+        }
+
+        // Lock / Unlock quick actions
+        async function lockCurrentClient() {
+            if (!currentClientId) return;
+            if (!confirm(`Yakin ingin mengunci Komputer #${currentClientId}?`)) return;
+            try {
+                const res = await fetch(`/api/admin/clients/${currentClientId}/lock`, { method: 'POST' });
+                if (res.ok) {
+                    showSuccess(`Perintah kunci berhasil dikirim ke Komputer #${currentClientId}.`);
+                    await loadClientDetails();
+                } else {
+                    showError('Gagal mengunci komputer.');
+                }
+            } catch (err) {
+                showError('Kesalahan: ' + err.message);
+            }
+        }
+
+        async function unlockCurrentClient() {
+            if (!currentClientId) return;
+            try {
+                const res = await fetch(`/api/admin/clients/${currentClientId}/unlock`, { method: 'POST' });
+                if (res.ok) {
+                    showSuccess(`Perintah buka kunci berhasil dikirim ke Komputer #${currentClientId}.`);
+                    await loadClientDetails();
+                } else {
+                    showError('Gagal membuka kunci komputer.');
+                }
+            } catch (err) {
+                showError('Kesalahan: ' + err.message);
+            }
+        }
+
+        // Alert banner helpers
+        function showError(msg) {
+            const el = document.getElementById('error-message');
+            document.getElementById('error-text').textContent = msg;
+            el.style.display = 'flex';
+        }
+        function hideError() {
+            document.getElementById('error-message').style.display = 'none';
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('success-message');
+            document.getElementById('success-text').textContent = msg;
+            el.style.display = 'flex';
+            setTimeout(() => { hideSuccess(); }, 4000);
+        }
+        function hideSuccess() {
+            document.getElementById('success-message').style.display = 'none';
+        }
+
+        function showWarning(msg) {
+            showError(msg);
+        }
+
+        function hideBanners() {
+            hideError();
+            hideSuccess();
+            document.getElementById('cached-banner').style.display = 'none';
+            document.getElementById('offline-banner').style.display = 'none';
+        }
+
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>
+</html>

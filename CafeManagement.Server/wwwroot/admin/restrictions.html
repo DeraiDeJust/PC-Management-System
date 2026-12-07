@@ -1,0 +1,975 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembatasan - PC Management System Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2f6796;
+            --primary-dark: #24547e;
+            --secondary-color: #3a8b70;
+            --accent-color: #c58732;
+            --danger-color: #b94b48;
+            --warning-color: #c58732;
+            --success-color: #39856b;
+            --info-color: #397ca7;
+            --bg-primary: #e8edf2;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #edf1f5;
+            --text-primary: #29363f;
+            --text-secondary: #586873;
+            --text-tertiary: #84919a;
+            --border-color: #cbd4dc;
+            --sidebar-width: 220px;
+            --transition: all 0.2s ease;
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 112px;
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - 112px);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            min-height: 100vh;
+            margin-left: var(--sidebar-width);
+            padding-top: 112px;
+            background: var(--bg-primary);
+            transition: var(--transition);
+        }
+
+        .header {
+            position: sticky;
+            top: 112px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 58px;
+            padding: 10px 24px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-title h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .header-title .breadcrumb {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        body[data-theme="dark"] .theme-toggle {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 28px 40px;
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 18px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .heading h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .heading p, .note {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: 4px;
+        }
+
+        .surface {
+            padding: 22px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .surface + .surface {
+            margin-top: 20px;
+        }
+
+        .surface-head {
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .surface-head h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .surface-head p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin: 0;
+        }
+
+        .notice {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary-color);
+            background: rgba(47, 103, 150, 0.08);
+            color: var(--text-primary);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        body[data-theme="dark"] .notice {
+            background: rgba(47, 103, 150, 0.2);
+            color: #dbeafe;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(200px, 0.8fr) minmax(260px, 1.4fr) minmax(180px, 0.8fr) auto;
+            align-items: end;
+            gap: 14px;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .field label {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            min-height: 38px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .field input:focus, .field select:focus {
+            outline: 2px solid rgba(47, 103, 150, 0.3);
+            border-color: var(--primary-color);
+        }
+
+        body[data-theme="dark"] .field input,
+        body[data-theme="dark"] .field select {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 0 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.825rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .button:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+        }
+
+        .button.primary {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .button.primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .button.danger {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+            background: transparent;
+        }
+
+        .button.danger:hover {
+            background: rgba(185, 75, 72, 0.1);
+        }
+
+        .button:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--bg-tertiary);
+        }
+
+        body[data-theme="dark"] th {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        td.value {
+            max-width: 440px;
+            overflow-wrap: anywhere;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 3px;
+            background: rgba(57, 133, 107, 0.12);
+            color: var(--success-color);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag.off {
+            background: rgba(185, 75, 72, 0.12);
+            color: var(--danger-color);
+        }
+
+        .tag.blue {
+            background: rgba(47, 103, 150, 0.12);
+            color: var(--primary-color);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .actions .button {
+            min-height: 32px;
+            padding: 0 10px;
+            font-size: 0.8rem;
+        }
+
+        .head-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            padding: 28px;
+            color: var(--text-tertiary);
+            text-align: center;
+        }
+
+        #message {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        #message.error {
+            border-color: var(--danger-color);
+            background: rgba(185, 75, 72, 0.1);
+            color: var(--danger-color);
+        }
+
+        #message.success {
+            border-color: var(--success-color);
+            background: rgba(57, 133, 107, 0.1);
+            color: var(--success-color);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                margin-left: 0;
+            }
+            .content {
+                padding: 18px 16px 32px;
+            }
+            .header {
+                padding: 10px 16px;
+            }
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .surface {
+                padding: 14px;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .actions {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="./cafe-admin-theme.css?v=26">
+</head>
+<body data-theme="light">
+    <div class="admin-container">
+        <header class="brand-banner">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-desktop"></i></div>
+            <div class="brand-copy">
+                <strong>PC MANAGEMENT SYSTEM</strong>
+                <span>Perpustakaan Daerah Tuban</span>
+            </div>
+        </header>
+
+        <!-- Mobile Navigation Toggle -->
+        <button class="nav-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-title">
+                    <div>
+                        <h1>Pembatasan</h1>
+                        <div class="breadcrumb">Admin / Pembatasan</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div id="message" aria-live="polite" hidden></div>
+                <section id="workspace">
+                    <div class="heading">
+                        <div>
+                            <h2>Daftar pembatasan</h2>
+                            <p>Kelola pemblokiran website dan aplikasi, pantau status penerapan tiap komputer, serta sinkronkan kebijakan secara real-time.</p>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="button" id="syncAllButton" type="button"><i class="fas fa-arrows-rotate"></i> Sinkronkan ke Komputer</button>
+                            <button class="button danger" id="rollbackButton" type="button"><i class="fas fa-rotate-left"></i> Rollback Aturan</button>
+                            <button class="button" id="refreshButton" type="button"><i class="fas fa-rotate"></i> Muat ulang</button>
+                        </div>
+                    </div>
+                    <div class="notice"><strong>Kebijakan Terpusat.</strong> Aturan website (Edge & Chrome) dan aplikasi dikirim secara otomatis ke komputer klien via SignalR. Komputer yang offline akan menerapkan aturan tersimpan saat startup.</div>
+
+                    <!-- Status Penerapan Komputer -->
+                    <section class="surface">
+                        <div class="surface-head">
+                            <h3>Status Penerapan pada Komputer</h3>
+                            <p>Status kepatuhan kebijakan dan kemampuan enforcement pada masing-masing komputer klien.</p>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Komputer</th>
+                                        <th>Status Klien</th>
+                                        <th>Versi Kebijakan</th>
+                                        <th>Aturan Diterapkan</th>
+                                        <th>Edisi Windows</th>
+                                        <th>Enforcement Browser</th>
+                                        <th>Enforcement Aplikasi</th>
+                                        <th>Waktu Laporan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="statusTable">
+                                    <tr><td colspan="8" class="empty">Memuat status komputer...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Form Tambah/Ubah Aturan -->
+                    <section class="surface">
+                        <div class="surface-head"><h3 id="formTitle">Tambah aturan</h3><p>Website memakai domain; aturan aplikasi memakai nama file .exe atau SHA-256 hash.</p></div>
+                        <form id="ruleForm" class="grid">
+                            <div class="field"><label for="ruleType">Jenis aturan</label><select id="ruleType"><option value="0">Website / domain</option><option value="1">Aplikasi (.exe / SHA-256)</option></select></div>
+                            <div class="field"><label for="ruleValue" id="valueLabel">Domain</label><input id="ruleValue" maxlength="253" placeholder="contoh: *.example.com" required></div>
+                            <div class="field"><label for="clientTarget">Target komputer</label><select id="clientTarget"><option value="">Semua komputer</option></select></div>
+                            <div class="actions">
+                                <button class="button" id="cancelEdit" type="button" hidden>Batal</button>
+                                <button class="button danger" id="deleteCurrentEdit" type="button" hidden><i class="fas fa-trash-can"></i> Hapus</button>
+                                <button class="button primary" id="saveButton" type="submit"><i class="fas fa-plus"></i> Simpan aturan</button>
+                            </div>
+                        </form>
+                        <p class="note" id="valueHint">Gunakan domain saja, tanpa protokol atau path. Awalan *. mencakup subdomain.</p>
+                    </section>
+
+                    <!-- Tabel Aturan Tersimpan -->
+                    <section class="surface">
+                        <div class="surface-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <div>
+                                <h3>Aturan tersimpan</h3>
+                                <p>Kelola, nonaktifkan, atau hapus aturan pembatasan website dan aplikasi.</p>
+                            </div>
+                            <div class="head-actions">
+                                <button class="button danger" id="deleteDisabledRulesBtn" type="button" title="Hapus semua aturan yang berstatus nonaktif" style="display:none; font-size:0.8rem; padding:0 12px; min-height:32px;">
+                                    <i class="fas fa-trash-can"></i> Hapus Aturan Nonaktif
+                                </button>
+                                <button class="button danger" id="deleteAllRulesBtn" type="button" title="Hapus semua aturan tersimpan" style="display:none; font-size:0.8rem; padding:0 12px; min-height:32px;">
+                                    <i class="fas fa-trash"></i> Hapus Semua Aturan
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Jenis</th>
+                                        <th>Nilai</th>
+                                        <th>Target</th>
+                                        <th>Status rule</th>
+                                        <th>Diubah</th>
+                                        <th style="text-align:right;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rulesTable">
+                                    <tr><td colspan="6" class="empty">Memuat aturan...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="./admin-shell.js?v=13"></script>
+    <script src="./admin-id.js?v=1"></script>
+    <script>
+        const tokenKey = 'cafe.staffToken';
+        const state = { rules: [], clients: [], statuses: [], editingId: null };
+        const byId = id => document.getElementById(id);
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            const sidebar = document.getElementById('sidebar');
+            const navToggle = document.querySelector('.nav-toggle');
+            if (window.innerWidth <= 1024 &&
+                sidebar &&
+                navToggle &&
+                !sidebar.contains(e.target) &&
+                !navToggle.contains(e.target) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        window.addEventListener('storage', e => {
+            if (e.key === 'theme' && e.newValue) {
+                document.body.setAttribute('data-theme', e.newValue);
+                updateThemeIcon(e.newValue);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initializeTheme();
+            byId('ruleType').addEventListener('change', updateRuleHint);
+            byId('ruleForm').addEventListener('submit', saveRule);
+            byId('cancelEdit').addEventListener('click', resetForm);
+            byId('refreshButton').addEventListener('click', loadData);
+            byId('syncAllButton').addEventListener('click', syncRestrictions);
+            byId('rollbackButton').addEventListener('click', rollbackRestrictions);
+            byId('rulesTable').addEventListener('click', handleRuleAction);
+            byId('deleteCurrentEdit').addEventListener('click', deleteCurrentEditingRule);
+            byId('deleteDisabledRulesBtn').addEventListener('click', deleteDisabledRules);
+            byId('deleteAllRulesBtn').addEventListener('click', deleteAllRules);
+
+            window.addEventListener('admin:auth-changed', event => {
+                if (event.detail.authenticated) {
+                    showWorkspace();
+                } else {
+                    byId('workspace').hidden = true;
+                    state.rules = [];
+                    state.clients = [];
+                    state.statuses = [];
+                }
+            });
+            if (sessionStorage.getItem(tokenKey)) await showWorkspace();
+        });
+
+        async function showWorkspace() {
+            byId('workspace').hidden = false;
+            try { await loadData(); }
+            catch (error) { showMessage(error.message || 'Gagal memuat aturan.', 'error'); }
+        }
+
+        async function api(path, options = {}) {
+            const response = await fetch(path, {
+                ...options,
+                headers: { ...(options.headers || {}), Authorization: `Bearer ${sessionStorage.getItem(tokenKey) || ''}` }
+            });
+            if (response.status === 401 || response.status === 403) {
+                throw new Error('Sesi tab tetap aktif, tetapi server menolak permintaan ini. Muat ulang data atau periksa izin akun.');
+            }
+            if (!response.ok) {
+                const body = await response.text();
+                let message = body;
+                try { message = JSON.parse(body).message || body; } catch { }
+                throw new Error(message || `Permintaan gagal (${response.status}).`);
+            }
+            return response.status === 204 ? null : response.json();
+        }
+
+        async function loadData() {
+            const [rules, clients, statuses] = await Promise.all([
+                api('/api/restrictions/rules'),
+                api('/api/restrictions/clients'),
+                api('/api/restrictions/status')
+            ]);
+            state.rules = rules;
+            state.clients = clients;
+            state.statuses = statuses || [];
+            renderClients();
+            renderRules();
+            renderStatuses();
+        }
+
+        function renderClients() {
+            const select = byId('clientTarget');
+            select.replaceChildren(new Option('Semua komputer', ''));
+            state.clients.forEach(client => select.add(new Option(`${client.name} (${client.isOnline ? 'online' : 'offline'})`, client.id)));
+        }
+
+        function renderStatuses() {
+            const tbody = byId('statusTable');
+            if (!state.statuses || !state.statuses.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty">Belum ada komputer terdaftar.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = state.statuses.map(s => {
+                const timeStr = s.lastReportedAt
+                    ? new Date(s.lastReportedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'
+                    : '<span style="color:var(--text-tertiary);">-</span>';
+
+                const versionBadge = s.policyVersion > 0
+                    ? `<span class="tag blue">v${s.policyVersion}</span>`
+                    : '<span style="color:var(--text-tertiary);">-</span>';
+
+                const countsStr = s.policyVersion > 0
+                    ? `${s.appliedWebsitesCount} website, ${s.appliedAppsCount} aplikasi`
+                    : '<span style="color:var(--text-tertiary);">-</span>';
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(s.clientName || 'Komputer #' + s.clientId)}</strong></td>
+                        <td><span class="tag ${s.isOnline ? '' : 'off'}">${s.isOnline ? 'Online' : 'Offline'}</span></td>
+                        <td>${versionBadge}</td>
+                        <td>${countsStr}</td>
+                        <td>${escapeHtml(s.windowsEdition || '-')}</td>
+                        <td><span style="font-size:0.82rem;">${escapeHtml(s.browserEnforcement || '-')}</span></td>
+                        <td><span style="font-size:0.82rem;">${escapeHtml(s.appEnforcement || '-')}</span></td>
+                        <td>${timeStr}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderRules() {
+            const deleteDisabledBtn = byId('deleteDisabledRulesBtn');
+            const deleteAllBtn = byId('deleteAllRulesBtn');
+            const hasDisabled = state.rules.some(r => !r.isEnabled);
+
+            if (deleteDisabledBtn) deleteDisabledBtn.style.display = hasDisabled ? 'inline-flex' : 'none';
+            if (deleteAllBtn) deleteAllBtn.style.display = state.rules.length ? 'inline-flex' : 'none';
+
+            byId('rulesTable').innerHTML = state.rules.length ? state.rules.map(rule => {
+                let typeLabel = 'Website';
+                if (rule.type !== 0) {
+                    typeLabel = (rule.value.length === 64 && /^[0-9A-Fa-f]{64}$/.test(rule.value))
+                        ? 'Aplikasi (SHA-256)'
+                        : 'Aplikasi (.exe)';
+                }
+                return `
+                <tr>
+                    <td>${typeLabel}</td>
+                    <td class="value">${escapeHtml(rule.value)}</td>
+                    <td>${rule.clientId ? escapeHtml(state.clients.find(client => client.id === rule.clientId)?.name || `Komputer #${rule.clientId}`) : 'Semua komputer'}</td>
+                    <td><span class="tag ${rule.isEnabled ? '' : 'off'}">${rule.isEnabled ? 'Aktif di konfigurasi' : 'Nonaktif'}</span></td>
+                    <td>${new Date(rule.updatedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="button" type="button" data-edit="${rule.id}" title="Ubah aturan" aria-label="Ubah aturan"><i class="fas fa-pen"></i></button>
+                            ${rule.isEnabled 
+                                ? `<button class="button" style="border-color:var(--warning-color); color:var(--warning-color);" type="button" data-disable="${rule.id}" title="Nonaktifkan aturan" aria-label="Nonaktifkan aturan"><i class="fas fa-ban"></i></button>`
+                                : `<button class="button" style="border-color:var(--success-color); color:var(--success-color);" type="button" data-enable="${rule.id}" title="Aktifkan aturan" aria-label="Aktifkan aturan"><i class="fas fa-check"></i></button>`
+                            }
+                            <button class="button danger" type="button" data-delete="${rule.id}" title="Hapus aturan tersimpan" aria-label="Hapus aturan"><i class="fas fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="6" class="empty">Belum ada aturan tersimpan.</td></tr>';
+        }
+
+        async function saveRule(event) {
+            event.preventDefault();
+            const request = {
+                type: Number(byId('ruleType').value),
+                value: byId('ruleValue').value.trim(),
+                clientId: byId('clientTarget').value ? Number(byId('clientTarget').value) : null,
+                isEnabled: true
+            };
+            const button = byId('saveButton');
+            button.disabled = true;
+            try {
+                const path = state.editingId ? `/api/restrictions/rules/${state.editingId}` : '/api/restrictions/rules';
+                await api(path, { method: state.editingId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+                resetForm();
+                await loadData();
+                showMessage('Aturan berhasil disimpan dan disinkronkan ke komputer klien.', 'success');
+            } catch (error) { showMessage(error.message || 'Gagal menyimpan aturan.', 'error'); }
+            finally { button.disabled = false; }
+        }
+
+        async function handleRuleAction(event) {
+            const editButton = event.target.closest('[data-edit]');
+            const disableButton = event.target.closest('[data-disable]');
+            const enableButton = event.target.closest('[data-enable]');
+            const deleteButton = event.target.closest('[data-delete]');
+
+            if (editButton) {
+                const rule = state.rules.find(item => item.id === Number(editButton.dataset.edit));
+                if (!rule) return;
+                state.editingId = rule.id;
+                byId('ruleType').value = String(rule.type);
+                byId('ruleValue').value = rule.value;
+                byId('clientTarget').value = rule.clientId ? String(rule.clientId) : '';
+                byId('formTitle').textContent = 'Ubah aturan';
+                byId('saveButton').innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan perubahan';
+                byId('cancelEdit').hidden = false;
+                byId('deleteCurrentEdit').hidden = false;
+                updateRuleHint();
+                byId('ruleValue').focus();
+            } else if (disableButton) {
+                const rule = state.rules.find(item => item.id === Number(disableButton.dataset.disable));
+                if (!rule || !window.confirm(`Nonaktifkan aturan ${rule.value}?`)) return;
+                try {
+                    await api(`/api/restrictions/rules/${rule.id}`, { method: 'DELETE' });
+                    await loadData();
+                    showMessage('Aturan dinonaktifkan dan disinkronkan ke komputer klien.', 'success');
+                } catch (error) { showMessage(error.message || 'Gagal menonaktifkan aturan.', 'error'); }
+            } else if (enableButton) {
+                const rule = state.rules.find(item => item.id === Number(enableButton.dataset.enable));
+                if (!rule) return;
+                try {
+                    await api(`/api/restrictions/rules/${rule.id}/enable`, { method: 'POST' });
+                    await loadData();
+                    showMessage('Aturan berhasil diaktifkan kembali dan disinkronkan ke komputer klien.', 'success');
+                } catch (error) { showMessage(error.message || 'Gagal mengaktifkan aturan.', 'error'); }
+            } else if (deleteButton) {
+                const rule = state.rules.find(item => item.id === Number(deleteButton.dataset.delete));
+                if (!rule) return;
+                const confirmed = window.confirm(
+                    `HAPUS ATURAN TERSIMPAN:\n\nApakah Anda yakin ingin menghapus aturan "${rule.value}" secara permanen?\n\nAturan akan dihapus dari server dan komputer klien.`
+                );
+                if (!confirmed) return;
+                try {
+                    await api(`/api/restrictions/rules/${rule.id}?permanent=true`, { method: 'DELETE' });
+                    if (state.editingId === rule.id) resetForm();
+                    await loadData();
+                    showMessage(`Aturan "${rule.value}" berhasil dihapus.`, 'success');
+                } catch (error) { showMessage(error.message || 'Gagal menghapus aturan.', 'error'); }
+            }
+        }
+
+        async function deleteCurrentEditingRule() {
+            if (!state.editingId) return;
+            const rule = state.rules.find(item => item.id === state.editingId);
+            const val = rule ? rule.value : '';
+            const confirmed = window.confirm(`Hapus aturan "${val}" secara permanen dari aturan tersimpan?`);
+            if (!confirmed) return;
+
+            try {
+                await api(`/api/restrictions/rules/${state.editingId}?permanent=true`, { method: 'DELETE' });
+                resetForm();
+                await loadData();
+                showMessage(`Aturan "${val}" berhasil dihapus.`, 'success');
+            } catch (error) {
+                showMessage(error.message || 'Gagal menghapus aturan.', 'error');
+            }
+        }
+
+        async function deleteDisabledRules() {
+            const disabledCount = state.rules.filter(r => !r.isEnabled).length;
+            if (disabledCount === 0) return showMessage('Tidak ada aturan nonaktif untuk dihapus.', 'info');
+            const confirmed = window.confirm(`Hapus semua (${disabledCount}) aturan nonaktif secara permanen dari daftar tersimpan?`);
+            if (!confirmed) return;
+
+            const btn = byId('deleteDisabledRulesBtn');
+            btn.disabled = true;
+            try {
+                const res = await api('/api/restrictions/rules?onlyDisabled=true', { method: 'DELETE' });
+                if (state.editingId && !state.rules.some(r => r.id === state.editingId && r.isEnabled)) {
+                    resetForm();
+                }
+                await loadData();
+                showMessage(res?.message || 'Semua aturan nonaktif berhasil dihapus.', 'success');
+            } catch (error) {
+                showMessage(error.message || 'Gagal menghapus aturan nonaktif: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteAllRules() {
+            if (state.rules.length === 0) return showMessage('Belum ada aturan yang tersimpan.', 'info');
+            const confirmed = window.confirm(
+                `PERINGATAN HAPUS SEMUA:\n\nApakah Anda yakin ingin menghapus SEMUA (${state.rules.length}) aturan tersimpan secara permanen?\n\nSeluruh website dan aplikasi yang diblokir akan dibersihkan dari server dan komputer klien.`
+            );
+            if (!confirmed) return;
+
+            const btn = byId('deleteAllRulesBtn');
+            btn.disabled = true;
+            try {
+                const res = await api('/api/restrictions/rules', { method: 'DELETE' });
+                resetForm();
+                await loadData();
+                showMessage(res?.message || 'Semua aturan berhasil dihapus.', 'success');
+            } catch (error) {
+                showMessage(error.message || 'Gagal menghapus semua aturan: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function syncRestrictions() {
+            const btn = byId('syncAllButton');
+            btn.disabled = true;
+            try {
+                const res = await api('/api/restrictions/sync', { method: 'POST' });
+                showMessage(res?.message || 'Kebijakan berhasil disinkronkan ke seluruh komputer.', 'success');
+                await loadData();
+            } catch (err) {
+                showMessage(err.message || 'Gagal menyinkronkan kebijakan: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function rollbackRestrictions() {
+            const confirmed = window.confirm(
+                'PERINGATAN ROLLBACK:\n\n' +
+                'Semua aturan pembatasan di server akan dinonaktifkan dan kebijakan kosong akan dikirim ke seluruh komputer klien untuk membersihkan pemblokiran website & aplikasi.\n\n' +
+                'Lanjutkan proses rollback?'
+            );
+            if (!confirmed) return;
+
+            const btn = byId('rollbackButton');
+            btn.disabled = true;
+            try {
+                const res = await api('/api/restrictions/rollback', { method: 'POST' });
+                showMessage(res?.message || 'Rollback berhasil dijalankan.', 'success');
+                await loadData();
+            } catch (err) {
+                showMessage(err.message || 'Gagal menjalankan rollback: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function resetForm() {
+            state.editingId = null;
+            byId('ruleForm').reset();
+            byId('formTitle').textContent = 'Tambah aturan';
+            byId('saveButton').innerHTML = '<i class="fas fa-plus"></i> Simpan aturan';
+            byId('cancelEdit').hidden = true;
+            byId('deleteCurrentEdit').hidden = true;
+            updateRuleHint();
+        }
+
+        function updateRuleHint() {
+            const isWebsite = byId('ruleType').value === '0';
+            byId('valueLabel').textContent = isWebsite ? 'Domain' : 'Nama executable (.exe) atau SHA-256';
+            byId('ruleValue').placeholder = isWebsite ? 'contoh: *.example.com' : 'contoh: notepad.exe, game.exe, atau 64 hex SHA-256';
+            byId('ruleValue').maxLength = 253;
+            byId('valueHint').textContent = isWebsite
+                ? 'Gunakan domain saja, tanpa protokol atau path. Awalan *. mencakup subdomain.'
+                : 'Dapat berupa nama file .exe (contoh: notepad.exe, game.exe) atau hash SHA-256 (64 karakter hex).';
+        }
+
+        function showMessage(message, type) {
+            const box = byId('message');
+            box.textContent = message;
+            box.className = type;
+            box.hidden = false;
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
+        }
+    </script>
+</body>
+</html>

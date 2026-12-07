@@ -1,0 +1,107 @@
+<Window x:Class="CafeManagement.Client.Views.QuoteBubbleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="PC Management System - Quote"
+        Background="Transparent"
+        AllowsTransparency="True"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        Topmost="True"
+        ShowActivated="False"
+        Focusable="False"
+        SizeToContent="WidthAndHeight"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Grid x:Name="RootGrid" Margin="10,2,10,10">
+        <!-- Single continuous path for speech bubble outline & background (zero outline collision!) -->
+        <Path x:Name="BubblePath"
+              Fill="#182A36"
+              Stroke="#38BDF8"
+              StrokeThickness="1.5"
+              StrokeLineJoin="Round">
+            <Path.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.45" Color="#000000"/>
+            </Path.Effect>
+        </Path>
+
+        <!-- Content Container placed right below the arrow -->
+        <Border x:Name="ContentContainer"
+                Margin="0,9,0,0"
+                MinWidth="220"
+                MaxWidth="320"
+                Padding="12,8,8,8"
+                SizeChanged="ContentContainer_SizeChanged">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Row 0: Quote Text and Close Button -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Quote Text -->
+                    <TextBlock Grid.Column="0"
+                               x:Name="QuoteTextBlock"
+                               Text="&quot;Kutipan motivasi atau informasi dari admin akan muncul di sini.&quot;"
+                               FontSize="11.5"
+                               FontWeight="Medium"
+                               Foreground="#F1F5F9"
+                               TextWrapping="Wrap"
+                               LineHeight="16"
+                               MaxHeight="75"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"
+                               Margin="0,0,6,0"/>
+
+                    <!-- Close Button (Top-Right) -->
+                    <Button Grid.Column="1"
+                            x:Name="CloseButton"
+                            Click="CloseButton_Click"
+                            Width="18"
+                            Height="18"
+                            Background="Transparent"
+                            Foreground="#64748B"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            ToolTip="Tutup pesan"
+                            VerticalAlignment="Top"
+                            Margin="0,-2,0,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bClose" Background="{TemplateBinding Background}" CornerRadius="4">
+                                    <TextBlock Text="&#x2715;" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bClose" Property="Background" Value="#334155"/>
+                                        <Setter Property="Foreground" Value="#EF4444"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+
+                <!-- Row 1: Author -->
+                <TextBlock Grid.Row="1"
+                           x:Name="AuthorTextBlock"
+                           Text="— Admin"
+                           FontSize="9.5"
+                           FontStyle="Italic"
+                           Foreground="#94A3B8"
+                           HorizontalAlignment="Right"
+                           Margin="0,3,4,0"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

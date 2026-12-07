@@ -1,0 +1,474 @@
+<Window x:Class="CafeManagement.Client.Views.UserDashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="PC Management System - Sesi Pengguna"
+        Background="Transparent"
+        AllowsTransparency="True"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Width="320"
+        Height="138"
+        WindowStyle="None"
+        Topmost="True"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
+        <Style x:Key="WidgetBtnStyle" TargetType="Button">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Outer card container with shadow and drag cursor -->
+    <Border x:Name="MainBorder"
+            Background="#202D32"
+            BorderThickness="1.5"
+            CornerRadius="8"
+            Margin="4"
+            Cursor="SizeAll"
+            ToolTip="Klik &amp; tahan untuk memindahkan. Dobel klik untuk ubah mode bar/kartu.">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="BorderTranslateTransform"/>
+        </Border.RenderTransform>
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="#316894"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsTimeWarningActive}" Value="True">
+                        <Setter Property="BorderBrush" Value="#EF4444"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Border.Effect>
+            <DropShadowEffect x:Name="MainShadowEffect" BlurRadius="8" ShadowDepth="2" Opacity="0.35" Color="#000000"/>
+        </Border.Effect>
+
+        <Grid>
+            <!-- ==========================================
+                 CARD MODE (Expanded)
+                 ========================================== -->
+            <Grid Visibility="{Binding CardVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="30"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="36"/>
+                </Grid.RowDefinitions>
+
+                <!-- Row 0: Header with logo, user name, and minimize-to-bar button -->
+                <Border Grid.Row="0"
+                        CornerRadius="6,6,0,0"
+                        Padding="8,0,6,0">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#316894"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsTimeWarningActive}" Value="True">
+                                    <Setter Property="Background" Value="#991B1B"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Mini Logo -->
+                        <Border Grid.Column="0" Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center">
+                            <Image Source="/Tubankab.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+
+                        <!-- User Name & Connection Status -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.CurrentUserName, FallbackValue='Pengguna'}"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <Ellipse Width="8" Height="8" Margin="6,0,0,0" VerticalAlignment="Center"
+                                     ToolTip="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.ConnectionStatus, FallbackValue='Terhubung'}">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="#10B981"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsConnected}" Value="False">
+                                                <Setter Property="Fill" Value="#EF4444"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                        </StackPanel>
+
+                        <!-- Drag grip icon indicator -->
+                        <TextBlock Grid.Column="2"
+                                   Text="&#x22EE;&#x22EE;"
+                                   FontFamily="Segoe UI Symbol"
+                                   FontSize="11"
+                                   Foreground="#CBD5E1"
+                                   Opacity="0.7"
+                                   Margin="4,0,8,0"
+                                   VerticalAlignment="Center"/>
+
+                        <!-- Minimize to Bar Button -->
+                        <Button Grid.Column="3"
+                                Click="ToggleBarMode_Click"
+                                Width="22"
+                                Height="20"
+                                Background="Transparent"
+                                Foreground="#E2E8F0"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                ToolTip="Perkecil ke Bar">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="3">
+                                        <TextBlock Text="&#x2014;" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="b" Property="Background" Value="#20547D"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Row 1: Time Display & Usage Stats -->
+                <Grid Grid.Row="1" Margin="10,6,10,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Big Countdown Timer -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="SISA WAKTU"
+                                   FontSize="9"
+                                   FontWeight="Bold"
+                                   Foreground="#8E9DA4"/>
+                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.TimeRemainingFormatted, FallbackValue='00:00:00'}"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   FontFamily="Consolas"
+                                   Margin="0,1,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#39856B"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsTimeWarningActive}" Value="True">
+                                            <Setter Property="Foreground" Value="#EF4444"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Right: Usage & Start stats -->
+                    <Border Grid.Column="1"
+                            Background="#162328"
+                            BorderBrush="#2E3F47"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="8,4"
+                            VerticalAlignment="Center">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Mulai: " FontSize="10" Foreground="#8E9DA4"/>
+                                <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.SessionStartTimeFormatted, FallbackValue='-'}"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="#C58732"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <TextBlock Text="Pakai: " FontSize="10" Foreground="#8E9DA4"/>
+                                <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.UsageTimeFormatted, FallbackValue='00:00:00'}"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="#397CA7"
+                                           FontFamily="Consolas"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Row 2: Warning Banner (Active when remaining time <= 5 min) -->
+                <Border x:Name="WarningBannerBorder"
+                        Grid.Row="2"
+                        Margin="8,0,8,6"
+                        Background="#3A1717"
+                        BorderBrush="#EF4444"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="8,5"
+                        Visibility="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsTimeWarningActive, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="&#x26A0;&#xFE0F;"
+                                   FontFamily="Segoe UI Emoji, Segoe UI Symbol"
+                                   FontSize="14"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,7,0"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="PERINGATAN: SISA WAKTU &lt;= 5 MENIT!"
+                                       FontSize="9.5"
+                                       FontWeight="Bold"
+                                       Foreground="#F87171"/>
+                            <TextBlock Text="Harap segera log out dari semua akun Anda (Google, Email, Medsos) sebelum sesi habis!"
+                                       FontSize="8.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FEE2E2"
+                                       TextWrapping="Wrap"
+                                       LineHeight="12"
+                                       Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Row 3: Action Buttons (Jeda Sesi & Keluar Sesi) -->
+                <Border Grid.Row="3"
+                        Background="#162227"
+                        BorderBrush="#2E3F47"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,6,6"
+                        Padding="8,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Jeda Sesi Button -->
+                        <Button Grid.Column="0"
+                                Click="PauseButton_Click"
+                                Style="{StaticResource WidgetBtnStyle}"
+                                Background="#C58732"
+                                ToolTip="Jeda sesi dan kunci layar sementara">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="&#x23F8; " FontFamily="Segoe UI Emoji, Segoe UI Symbol" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="Jeda Sesi" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Keluar Sesi Button -->
+                        <Button Grid.Column="2"
+                                Click="LogoutButton_Click"
+                                Style="{StaticResource WidgetBtnStyle}"
+                                Background="#B94B48"
+                                ToolTip="Selesaikan dan keluar sesi">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="&#x1F6AA; " FontFamily="Segoe UI Emoji, Segoe UI Symbol" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="Keluar Sesi" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ==========================================
+                 BAR MODE (Collapsed Horizontal Bar)
+                 ========================================== -->
+            <Grid Visibility="{Binding BarVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                  Margin="6,0,6,2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="34"/>
+                </Grid.RowDefinitions>
+
+                <!-- Row 0: Horizontal Bar -->
+                <Grid Grid.Row="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Mini Logo -->
+                    <Border Grid.Column="0" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center">
+                        <Image Source="/Tubankab.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+
+                    <!-- User Name & Connection Status -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.CurrentUserName, FallbackValue='Pengguna'}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <Ellipse Width="7" Height="7" Margin="5,0,0,0" VerticalAlignment="Center"
+                                 ToolTip="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.ConnectionStatus, FallbackValue='Terhubung'}">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="#10B981"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsConnected}" Value="False">
+                                            <Setter Property="Fill" Value="#EF4444"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                    </StackPanel>
+
+                    <!-- Time Remaining Badge -->
+                    <Border Grid.Column="2"
+                            CornerRadius="4"
+                            Padding="6,2"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#162328"/>
+                                <Setter Property="BorderBrush" Value="#2E3F47"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="ToolTip" Value="Sisa waktu sesi aktif"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsTimeWarningActive}" Value="True">
+                                        <Setter Property="Background" Value="#3A1717"/>
+                                        <Setter Property="BorderBrush" Value="#EF4444"/>
+                                        <Setter Property="ToolTip" Value="Waktu sisa &lt;= 5 menit! Segera logout semua akun Anda."/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe UI Emoji, Segoe UI Symbol" FontSize="10" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="&#x23F3; "/>
+                                        <Setter Property="Foreground" Value="#39856B"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsTimeWarningActive}" Value="True">
+                                                <Setter Property="Text" Value="&#x26A0;&#xFE0F; "/>
+                                                <Setter Property="Foreground" Value="#EF4444"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.TimeRemainingFormatted, FallbackValue='00:00:00'}"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       FontFamily="Consolas"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#39856B"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=UserLoginViewModel.IsTimeWarningActive}" Value="True">
+                                                <Setter Property="Foreground" Value="#EF4444"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Quick Pause Button -->
+                    <Button Grid.Column="3"
+                            Click="PauseButton_Click"
+                            Width="24"
+                            Height="22"
+                            Background="#C58732"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            ToolTip="Jeda Sesi"
+                            Margin="0,0,4,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                                    <TextBlock Text="&#x23F8;" FontFamily="Segoe UI Emoji, Segoe UI Symbol" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Quick Logout Button -->
+                    <Button Grid.Column="4"
+                            Click="LogoutButton_Click"
+                            Width="24"
+                            Height="22"
+                            Background="#B94B48"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            ToolTip="Keluar Sesi"
+                            Margin="0,0,4,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                                    <TextBlock Text="&#x1F6AA;" FontFamily="Segoe UI Emoji, Segoe UI Symbol" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Expand Button -->
+                    <Button Grid.Column="5"
+                            Click="ToggleBarMode_Click"
+                            Width="24"
+                            Height="22"
+                            Background="#316894"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            ToolTip="Perbesar ke Mode Kartu">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="expBorder" Background="{TemplateBinding Background}" CornerRadius="3">
+                                    <TextBlock Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="expBorder" Property="Background" Value="#20547D"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

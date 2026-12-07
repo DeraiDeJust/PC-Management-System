@@ -1,0 +1,1345 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Quotes & Chatbox - PC Management System Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./cafe-admin-theme.css?v=26">
+    <style>
+        :root {
+            --primary-color: #2f6796;
+            --primary-dark: #24547e;
+            --secondary-color: #3a8b70;
+            --accent-color: #c58732;
+            --danger-color: #b94b48;
+            --warning-color: #c58732;
+            --success-color: #39856b;
+            --info-color: #397ca7;
+            --bg-primary: #e8edf2;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #edf1f5;
+            --text-primary: #29363f;
+            --text-secondary: #586873;
+            --text-tertiary: #84919a;
+            --border-color: #cbd4dc;
+            --sidebar-width: 220px;
+            --transition: all 0.2s ease;
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .admin-container { display: flex; min-height: 100vh; position: relative; }
+        .sidebar {
+            position: fixed;
+            top: 112px;
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - 112px);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            min-height: 100vh;
+            margin-left: var(--sidebar-width);
+            padding-top: 112px;
+            background: var(--bg-primary);
+            transition: var(--transition);
+        }
+
+        .quotes-header {
+            position: sticky;
+            top: 112px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 58px;
+            padding: 10px 24px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .quotes-header-top {
+            display: contents;
+        }
+
+        .quotes-header-top .header-title {
+            order: 1;
+        }
+
+        .quotes-header-top .header-title h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .quotes-header-top .header-title .breadcrumb {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .quotes-action-bar {
+            order: 2;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .quotes-header-top .header-right {
+            order: 3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 8px;
+        }
+
+        .broadcast-text-short {
+            display: none;
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        body[data-theme="dark"] .theme-toggle {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .content {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 24px 28px 40px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .metric-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .metric-icon.blue { background: rgba(47, 103, 150, 0.12); color: var(--primary-color); }
+        .metric-icon.green { background: rgba(57, 133, 107, 0.12); color: var(--success-color); }
+        .metric-icon.amber { background: rgba(197, 135, 50, 0.12); color: var(--warning-color); }
+        .metric-icon.coral { background: rgba(185, 75, 72, 0.12); color: var(--danger-color); }
+
+        .metric-info h4 {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .metric-info .metric-value {
+            font-size: 1.45rem;
+            font-weight: 750;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        /* Layout Grid */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .surface {
+            padding: 22px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .surface + .surface { margin-top: 20px; }
+
+        .surface-head {
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .surface-head h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .surface-head p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin: 3px 0 0;
+        }
+
+        /* Form elements */
+        .field {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        body[data-theme="dark"] .field input,
+        body[data-theme="dark"] .field select,
+        body[data-theme="dark"] .field textarea {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .field input:focus, .field select:focus, .field textarea:focus {
+            outline: 2px solid rgba(47, 103, 150, 0.3);
+            border-color: var(--primary-color);
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 0 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.825rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .button:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+        }
+
+        .button.primary {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .button.primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .button.success {
+            border-color: var(--success-color);
+            background: var(--success-color);
+            color: #ffffff;
+        }
+
+        .button.success:hover {
+            background: #2b7058;
+            border-color: #2b7058;
+        }
+
+        .button.danger {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+            background: transparent;
+        }
+
+        .button.danger:hover {
+            background: rgba(185, 75, 72, 0.1);
+        }
+
+        .button.warning {
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+            background: transparent;
+        }
+
+        .button.warning:hover {
+            background: rgba(197, 135, 50, 0.1);
+        }
+
+        .button:disabled { opacity: 0.55; cursor: wait; }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions .button {
+            min-height: 32px;
+            padding: 0 10px;
+            font-size: 0.8rem;
+        }
+
+        /* Client Chatbox Simulator / Preview Box */
+        .simulator-box {
+            background: #141f25;
+            border: 2px dashed #2e434f;
+            border-radius: 8px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 230px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .simulator-badge {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #8da4b0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* The actual Chat Bubble Style (Identical to Client WPF Widget) */
+        .client-chat-bubble {
+            width: 100%;
+            max-width: 440px;
+            background: #202D32;
+            border: 1.5px solid #316894;
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            position: relative;
+            color: #ffffff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: bubblePop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bubblePop {
+            0% { transform: scale(0.92) translateY(10px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* Speech bubble arrow/tail */
+        .client-chat-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 28px;
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 9px solid #316894;
+        }
+
+        .bubble-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .bubble-sender {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #83c8bd;
+            letter-spacing: 0.02em;
+        }
+
+        .bubble-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #147d78;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+        }
+
+        .bubble-close-btn {
+            background: transparent;
+            border: 0;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .bubble-close-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.15); }
+
+        .bubble-text {
+            font-size: 0.92rem;
+            font-style: italic;
+            line-height: 1.45;
+            color: #f1f5f9;
+            margin-bottom: 6px;
+        }
+
+        .bubble-author {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #c58732;
+            text-align: right;
+        }
+
+        .bubble-progress-bar {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .bubble-progress-fill {
+            height: 100%;
+            background: #39856b;
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        /* Table & Tags */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: middle; }
+        th {
+            color: var(--text-secondary);
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--bg-tertiary);
+        }
+        body[data-theme="dark"] th { background: var(--bg-tertiary); color: var(--text-primary); }
+        tbody tr:hover { background: var(--bg-tertiary); }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            background: rgba(57, 133, 107, 0.12);
+            color: var(--success-color);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .tag.off { background: rgba(185, 75, 72, 0.12); color: var(--danger-color); }
+        .tag.category { background: rgba(47, 103, 150, 0.12); color: var(--primary-color); }
+
+        .empty { padding: 28px; color: var(--text-tertiary); text-align: center; }
+
+        #message {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        #message.error { border-color: var(--danger-color); background: rgba(185, 75, 72, 0.1); color: var(--danger-color); }
+        #message.success { border-color: var(--success-color); background: rgba(57, 133, 107, 0.1); color: var(--success-color); }
+        #message.info { border-color: var(--primary-color); background: rgba(47, 103, 150, 0.1); color: var(--primary-color); }
+        [hidden] { display: none !important; }
+
+        @media (max-width: 960px) {
+            .two-col-grid { grid-template-columns: 1fr; }
+            .main-content { margin-left: 0; }
+            .content { padding: 14px 12px 32px; }
+            .header { padding: 10px 14px; }
+        }
+
+        @media (max-width: 768px) {
+            .metric-cards { grid-template-columns: 1fr; }
+            .header.quotes-header {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                padding: 8px 12px !important;
+                top: 56px !important;
+                min-height: auto !important;
+                height: auto !important;
+            }
+            .quotes-header-top {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                width: 100% !important;
+                gap: 8px !important;
+                order: unset !important;
+            }
+            .quotes-header-top .header-title {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+                order: unset !important;
+            }
+            .quotes-header-top .header-title h1 {
+                font-size: 1.15rem !important;
+                line-height: 1.25 !important;
+                margin: 0 !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .quotes-header-top .header-title .breadcrumb {
+                font-size: 0.72rem !important;
+                margin-top: 2px !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                color: var(--text-secondary) !important;
+            }
+            .quotes-header-top .header-right {
+                display: flex !important;
+                align-items: center !important;
+                gap: 4px !important;
+                margin-left: auto !important;
+                flex-shrink: 0 !important;
+                order: unset !important;
+            }
+            .quotes-action-bar {
+                display: flex !important;
+                align-items: center !important;
+                width: 100% !important;
+                gap: 6px !important;
+                margin-left: 0 !important;
+                order: unset !important;
+            }
+            .quotes-action-bar #refreshButton {
+                flex: 0 0 auto !important;
+                min-height: 34px !important;
+                padding: 4px 10px !important;
+                font-size: 12px !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+            }
+            .quotes-action-bar #broadcastRandomBtn {
+                flex: 1 1 auto !important;
+                min-height: 34px !important;
+                padding: 4px 10px !important;
+                font-size: 12px !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 5px !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .broadcast-text-full { display: none !important; }
+            .broadcast-text-short { display: inline !important; }
+            .form-actions { flex-direction: column; }
+            .form-actions button { width: 100%; }
+            .preview-container { padding: 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .quotes-action-bar #refreshButton span { display: none !important; }
+            .quotes-action-bar #refreshButton {
+                width: 34px !important;
+                min-width: 34px !important;
+                padding: 0 !important;
+                justify-content: center !important;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="admin-container">
+        <header class="brand-banner">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-desktop"></i></div>
+            <div class="brand-copy">
+                <strong>PC MANAGEMENT SYSTEM</strong>
+                <span>Perpustakaan Daerah Tuban</span>
+            </div>
+        </header>
+
+        <!-- Sidebar Navigation Container -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="header quotes-header">
+                <div class="quotes-header-top">
+                    <div class="header-title">
+                        <h1>Quotes & Chatbox</h1>
+                        <div class="breadcrumb">Admin / Manajemen / Quotes & Chatbox Klien</div>
+                    </div>
+                    <div class="header-right">
+                        <button class="theme-toggle" id="themeToggle" type="button" title="Ganti Tema" onclick="toggleTheme()">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="quotes-action-bar">
+                    <button class="button" id="refreshButton" type="button"><i class="fas fa-rotate"></i> <span>Refresh</span></button>
+                    <button class="button success" id="broadcastRandomBtn" type="button" title="Kirimkan satu quote acak ke semua komputer klien sekarang">
+                        <i class="fas fa-paper-plane"></i> <span class="broadcast-text-full">Siarkan Quote Sekarang</span><span class="broadcast-text-short">Siarkan Quote</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div id="message" hidden></div>
+
+                <!-- Metrics Overview Cards -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon blue"><i class="fas fa-quote-left"></i></div>
+                        <div class="metric-info">
+                            <h4>Total Quotes</h4>
+                            <div class="metric-value" id="statTotalQuotes">0</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon green"><i class="fas fa-check-circle"></i></div>
+                        <div class="metric-info">
+                            <h4>Quotes Aktif</h4>
+                            <div class="metric-value" id="statActiveQuotes">0</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon amber"><i class="fas fa-clock"></i></div>
+                        <div class="metric-info">
+                            <h4>Interval Tampil</h4>
+                            <div class="metric-value" id="statInterval">5 mnt</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon coral"><i class="fas fa-hourglass-half"></i></div>
+                        <div class="metric-info">
+                            <h4>Durasi Tampil</h4>
+                            <div class="metric-value" id="statDuration">15 dtk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Columns: Settings & Client Chatbox Preview -->
+                <div class="two-col-grid">
+                    <!-- Column 1: Display Settings Form -->
+                    <section class="surface">
+                        <div class="surface-head">
+                            <div>
+                                <h3><i class="fas fa-sliders" style="color:var(--primary-color)"></i> Pengaturan Penampilan Quotes</h3>
+                                <p>Atur seberapa sering dan berapa lama quotes tampil di jendela komputer klien.</p>
+                            </div>
+                        </div>
+                        <form id="settingsForm">
+                            <div class="field" style="margin-bottom:18px;">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="settingIsEnabled" checked>
+                                    <span>Aktifkan Fitur Chatbox Quotes pada Komputer Klien</span>
+                                </label>
+                                <small style="color:var(--text-secondary); margin-left:28px;">Jika dimatikan, jendela chatbox quotes tidak akan muncul di layar klien.</small>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="settingInterval">Interval Penampilan (Menit)</label>
+                                    <input type="number" id="settingInterval" min="1" max="1440" value="5" required>
+                                    <small style="color:var(--text-secondary);">Muncul kembali setiap X menit.</small>
+                                </div>
+                                <div class="field">
+                                    <label for="settingDuration">Durasi Penampilan (Detik)</label>
+                                    <input type="number" id="settingDuration" min="3" max="300" value="15" required>
+                                    <small style="color:var(--text-secondary);">Lama waktu chatbox terlihat di layar.</small>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="settingMode">Mode Pemilihan Quote</label>
+                                <select id="settingMode">
+                                    <option value="Random">Acak (Random dari daftar aktif)</option>
+                                    <option value="Sequential">Berurutan (Satu per satu bergantian)</option>
+                                </select>
+                            </div>
+
+                            <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                                <button class="button primary" id="saveSettingsBtn" type="submit">
+                                    <i class="fas fa-floppy-disk"></i> Simpan Pengaturan
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- Column 2: Live Client Chatbox Simulator -->
+                    <section class="surface">
+                        <div class="surface-head">
+                            <div>
+                                <h3><i class="fas fa-comment-dots" style="color:var(--secondary-color)"></i> Pratinjau Tampilan di Klien</h3>
+                                <p>Simulasi chatbox bubble yang akan terlihat pada jendela widget komputer klien.</p>
+                            </div>
+                            <button class="button" id="previewTestBtn" type="button" style="font-size:0.78rem; min-height:30px;">
+                                <i class="fas fa-play"></i> Uji Animasi
+                            </button>
+                        </div>
+                        <div class="simulator-box">
+                            <div class="simulator-badge"><i class="fas fa-desktop"></i> Jendela Klien PC</div>
+                            <div class="client-chat-bubble" id="previewBubble">
+                                <div class="bubble-header">
+                                    <div class="bubble-sender">
+                                        <div class="bubble-avatar"><i class="fas fa-quote-left"></i></div>
+                                        <span>Quotes Hari Ini</span>
+                                    </div>
+                                    <button class="bubble-close-btn" type="button" title="Tutup pratinjau" onclick="hidePreviewBubble()">&#x2715;</button>
+                                </div>
+                                <div class="bubble-text" id="previewText">
+                                    "Pendidikan adalah senjata paling mematikan di dunia, karena dengan pendidikan Anda dapat mengubah dunia."
+                                </div>
+                                <div class="bubble-author" id="previewAuthor">&#x2014; Nelson Mandela</div>
+                                <div class="bubble-progress-bar">
+                                    <div class="bubble-progress-fill" id="previewProgress"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Form Tambah / Ubah Quote -->
+                <section class="surface">
+                    <div class="surface-head">
+                        <div>
+                            <h3 id="quoteFormTitle"><i class="fas fa-pen-nib" style="color:var(--accent-color)"></i> Tambah Quote Baru</h3>
+                            <p>Tuliskan kata-kata mutiara, inspirasi, atau pengumuman ramah untuk perpustakaan.</p>
+                        </div>
+                    </div>
+                    <form id="quoteForm">
+                        <div class="field">
+                            <label for="quoteText">Isi Teks Quote <span style="color:var(--danger-color)">*</span></label>
+                            <textarea id="quoteText" rows="3" maxlength="500" placeholder="Ketikkan kutipan kata-kata mutiara di sini..." required></textarea>
+                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">
+                                <span>Gunakan kalimat yang positif dan menginspirasi.</span>
+                                <span id="charCount">0 / 500</span>
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="quoteAuthor">Penulis / Tokoh</label>
+                                <input type="text" id="quoteAuthor" maxlength="100" placeholder="contoh: B.J. Habibie, Steve Jobs, atau Admin">
+                            </div>
+                            <div class="field">
+                                <label for="quoteCategory">Kategori</label>
+                                <select id="quoteCategory">
+                                    <option value="Motivasi">Motivasi</option>
+                                    <option value="Inspirasi">Inspirasi</option>
+                                    <option value="Pendidikan">Pendidikan</option>
+                                    <option value="Ketekunan">Ketekunan</option>
+                                    <option value="Mimpi">Mimpi</option>
+                                    <option value="Teknologi">Teknologi</option>
+                                    <option value="Kesehatan">Kesehatan</option>
+                                    <option value="Umum">Umum</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="quoteIsActive" checked>
+                                <span>Aktifkan quote ini untuk ditampilkan ke komputer klien</span>
+                            </label>
+                        </div>
+
+                        <div class="actions" style="justify-content:flex-end; margin-top:14px;">
+                            <button class="button" id="cancelQuoteEditBtn" type="button" hidden>Batal</button>
+                            <button class="button warning" id="broadcastCurrentBtn" type="button" title="Uji kirim quote ini langsung sekarang ke semua klien">
+                                <i class="fas fa-paper-plane"></i> Kirim Langsung Sekarang
+                            </button>
+                            <button class="button primary" id="saveQuoteBtn" type="submit">
+                                <i class="fas fa-plus"></i> Simpan Quote
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Tabel Quotes Tersimpan -->
+                <section class="surface">
+                    <div class="surface-head">
+                        <div>
+                            <h3><i class="fas fa-list-check" style="color:var(--primary-color)"></i> Daftar Quotes Tersimpan</h3>
+                            <p>Kelola, edit, aktifkan/nonaktifkan, atau hapus kutipan yang tersimpan.</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <input type="text" id="searchQuote" placeholder="Cari teks / tokoh..." style="padding:6px 10px; font-size:0.82rem; border:1px solid var(--border-color); border-radius:4px; width:180px;">
+                            <select id="filterCategory" style="padding:6px 10px; font-size:0.82rem; border:1px solid var(--border-color); border-radius:4px;">
+                                <option value="all">Semua Kategori</option>
+                            </select>
+                            <select id="filterStatus" style="padding:6px 10px; font-size:0.82rem; border:1px solid var(--border-color); border-radius:4px;">
+                                <option value="all">Semua Status</option>
+                                <option value="active">Hanya Aktif</option>
+                                <option value="inactive">Hanya Nonaktif</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:40%;">Kutipan Quote</th>
+                                    <th style="width:18%;">Penulis</th>
+                                    <th style="width:12%;">Kategori</th>
+                                    <th style="width:10%;">Status</th>
+                                    <th style="width:12%;">Diperbarui</th>
+                                    <th style="width:8%; text-align:right;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quotesTableBody">
+                                <tr><td colspan="6" class="empty">Memuat daftar quotes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="./admin-shell.js?v=13"></script>
+    <script src="./admin-id.js?v=1"></script>
+    <script>
+        const tokenKey = 'cafe.staffToken';
+        const state = {
+            quotes: [],
+            settings: { isEnabled: true, intervalMinutes: 5, displayDurationSeconds: 15, displayMode: 'Random' },
+            editingId: null,
+            previewTimer: null,
+            previewProgressTimer: null
+        };
+
+        const byId = id => document.getElementById(id);
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        window.addEventListener('storage', e => {
+            if (e.key === 'theme' && e.newValue) {
+                document.body.setAttribute('data-theme', e.newValue);
+                updateThemeIcon(e.newValue);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initializeTheme();
+
+            byId('refreshButton').addEventListener('click', loadAllData);
+            byId('broadcastRandomBtn').addEventListener('click', () => broadcastQuote(null));
+            byId('settingsForm').addEventListener('submit', saveSettings);
+            byId('quoteForm').addEventListener('submit', saveQuote);
+            byId('cancelQuoteEditBtn').addEventListener('click', resetQuoteForm);
+            byId('broadcastCurrentBtn').addEventListener('click', broadcastCurrentFormQuote);
+            byId('previewTestBtn').addEventListener('click', runPreviewSimulation);
+            byId('quotesTableBody').addEventListener('click', handleTableAction);
+            byId('searchQuote').addEventListener('input', renderQuotesTable);
+            byId('filterCategory').addEventListener('change', renderQuotesTable);
+            byId('filterStatus').addEventListener('change', renderQuotesTable);
+
+            byId('quoteText').addEventListener('input', e => {
+                byId('charCount').textContent = `${e.target.value.length} / 500`;
+                if (e.target.value.trim()) {
+                    byId('previewText').textContent = `"${e.target.value.trim()}"`;
+                    byId('previewAuthor').textContent = byId('quoteAuthor').value.trim() ? `— ${byId('quoteAuthor').value.trim()}` : '— Anonim';
+                }
+            });
+
+            byId('quoteAuthor').addEventListener('input', e => {
+                byId('previewAuthor').textContent = e.target.value.trim() ? `— ${e.target.value.trim()}` : '— Anonim';
+            });
+
+            window.addEventListener('admin:auth-changed', event => {
+                if (event.detail.authenticated) loadAllData();
+            });
+
+            if (sessionStorage.getItem(tokenKey)) await loadAllData();
+        });
+
+        async function api(path, options = {}) {
+            const response = await fetch(path, {
+                ...options,
+                headers: {
+                    ...(options.headers || {}),
+                    Authorization: `Bearer ${sessionStorage.getItem(tokenKey) || ''}`
+                }
+            });
+            if (response.status === 401 || response.status === 403) {
+                throw new Error('Sesi akun admin telah berakhir atau ditolak server.');
+            }
+            if (!response.ok) {
+                const body = await response.text();
+                let message = body;
+                try { message = JSON.parse(body).message || body; } catch { }
+                throw new Error(message || `Permintaan gagal (${response.status}).`);
+            }
+            return response.status === 204 ? null : response.json();
+        }
+
+        async function loadAllData() {
+            try {
+                const [quotes, settings] = await Promise.all([
+                    api('/api/quotes'),
+                    api('/api/quotes/settings')
+                ]);
+
+                state.quotes = quotes || [];
+                state.settings = settings || state.settings;
+
+                populateSettingsForm();
+                updateCategoryFilter();
+                renderQuotesTable();
+                updateMetrics();
+            } catch (err) {
+                showMessage(err.message || 'Gagal memuat data quotes.', 'error');
+            }
+        }
+
+        function populateSettingsForm() {
+            byId('settingIsEnabled').checked = state.settings.isEnabled;
+            byId('settingInterval').value = state.settings.intervalMinutes;
+            byId('settingDuration').value = state.settings.displayDurationSeconds;
+            byId('settingMode').value = state.settings.displayMode || 'Random';
+        }
+
+        function updateMetrics() {
+            const total = state.quotes.length;
+            const active = state.quotes.filter(q => q.isActive).length;
+            byId('statTotalQuotes').textContent = total;
+            byId('statActiveQuotes').textContent = active;
+            byId('statInterval').textContent = `${state.settings.intervalMinutes} mnt`;
+            byId('statDuration').textContent = `${state.settings.displayDurationSeconds} dtk`;
+        }
+
+        function updateCategoryFilter() {
+            const select = byId('filterCategory');
+            const current = select.value;
+            const categories = Array.from(new Set(state.quotes.map(q => q.category).filter(Boolean))).sort();
+
+            select.innerHTML = '<option value="all">Semua Kategori</option>';
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                select.appendChild(opt);
+            });
+            if (categories.includes(current)) select.value = current;
+        }
+
+        function renderQuotesTable() {
+            const tbody = byId('quotesTableBody');
+            const search = (byId('searchQuote').value || '').trim().toLowerCase();
+            const catFilter = byId('filterCategory').value;
+            const statusFilter = byId('filterStatus').value;
+
+            let filtered = state.quotes.filter(q => {
+                if (search && !q.text.toLowerCase().includes(search) && !(q.author || '').toLowerCase().includes(search)) return false;
+                if (catFilter !== 'all' && q.category !== catFilter) return false;
+                if (statusFilter === 'active' && !q.isActive) return false;
+                if (statusFilter === 'inactive' && q.isActive) return false;
+                return true;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty">Tidak ada quote yang sesuai dengan filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(quote => {
+                const updatedStr = new Date(quote.updatedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
+                return `
+                <tr>
+                    <td style="font-weight:500; line-height:1.45;">"${escapeHtml(quote.text)}"</td>
+                    <td><strong>${escapeHtml(quote.author || 'Anonim')}</strong></td>
+                    <td><span class="tag category">${escapeHtml(quote.category || 'Umum')}</span></td>
+                    <td><span class="tag ${quote.isActive ? '' : 'off'}">${quote.isActive ? 'Aktif' : 'Nonaktif'}</span></td>
+                    <td style="font-size:0.78rem; color:var(--text-secondary);">${updatedStr}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="button" style="border-color:var(--primary-color); color:var(--primary-color);" type="button" data-broadcast="${quote.id}" title="Siarkan quote ini langsung ke semua klien" aria-label="Siarkan quote"><i class="fas fa-paper-plane"></i></button>
+                            <button class="button" type="button" data-edit="${quote.id}" title="Ubah quote" aria-label="Ubah quote"><i class="fas fa-pen"></i></button>
+                            <button class="button" style="border-color:${quote.isActive ? 'var(--warning-color)' : 'var(--success-color)'}; color:${quote.isActive ? 'var(--warning-color)' : 'var(--success-color)'};" type="button" data-toggle="${quote.id}" title="${quote.isActive ? 'Nonaktifkan quote' : 'Aktifkan quote'}" aria-label="Toggle"><i class="fas ${quote.isActive ? 'fa-ban' : 'fa-check'}"></i></button>
+                            <button class="button danger" type="button" data-delete="${quote.id}" title="Hapus quote ini" aria-label="Hapus quote"><i class="fas fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function handleTableAction(event) {
+            const broadcastBtn = event.target.closest('[data-broadcast]');
+            const editBtn = event.target.closest('[data-edit]');
+            const toggleBtn = event.target.closest('[data-toggle]');
+            const deleteBtn = event.target.closest('[data-delete]');
+
+            if (broadcastBtn) {
+                const quoteId = Number(broadcastBtn.dataset.broadcast);
+                await broadcastQuote(quoteId);
+            } else if (editBtn) {
+                const quoteId = Number(editBtn.dataset.edit);
+                const quote = state.quotes.find(q => q.id === quoteId);
+                if (!quote) return;
+
+                state.editingId = quote.id;
+                byId('quoteText').value = quote.text;
+                byId('quoteAuthor').value = quote.author || '';
+                byId('quoteCategory').value = quote.category || 'Umum';
+                byId('quoteIsActive').checked = quote.isActive;
+                byId('charCount').textContent = `${quote.text.length} / 500`;
+
+                byId('quoteFormTitle').innerHTML = '<i class="fas fa-pen" style="color:var(--accent-color)"></i> Ubah Quote';
+                byId('saveQuoteBtn').innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan Perubahan';
+                byId('cancelQuoteEditBtn').hidden = false;
+
+                // Update preview
+                byId('previewText').textContent = `"${quote.text}"`;
+                byId('previewAuthor').textContent = quote.author ? `— ${quote.author}` : '— Anonim';
+
+                byId('quoteText').scrollIntoView({ behavior: 'smooth' });
+                byId('quoteText').focus();
+            } else if (toggleBtn) {
+                const quoteId = Number(toggleBtn.dataset.toggle);
+                try {
+                    await api(`/api/quotes/${quoteId}/toggle`, { method: 'POST' });
+                    await loadAllData();
+                    showMessage('Status aktif quote berhasil diperbarui.', 'success');
+                } catch (err) {
+                    showMessage(err.message || 'Gagal mengubah status quote.', 'error');
+                }
+            } else if (deleteBtn) {
+                const quoteId = Number(deleteBtn.dataset.delete);
+                const quote = state.quotes.find(q => q.id === quoteId);
+                if (!quote) return;
+
+                const confirmed = window.confirm(`HAPUS QUOTE:\n\nApakah Anda yakin ingin menghapus kutipan berikut secara permanen?\n\n"${quote.text}"`);
+                if (!confirmed) return;
+
+                try {
+                    await api(`/api/quotes/${quoteId}`, { method: 'DELETE' });
+                    if (state.editingId === quoteId) resetQuoteForm();
+                    await loadAllData();
+                    showMessage('Quote berhasil dihapus secara permanen.', 'success');
+                } catch (err) {
+                    showMessage(err.message || 'Gagal menghapus quote.', 'error');
+                }
+            }
+        }
+
+        async function saveSettings(event) {
+            event.preventDefault();
+            const request = {
+                isEnabled: byId('settingIsEnabled').checked,
+                intervalMinutes: Number(byId('settingInterval').value),
+                displayDurationSeconds: Number(byId('settingDuration').value),
+                displayMode: byId('settingMode').value
+            };
+
+            const btn = byId('saveSettingsBtn');
+            btn.disabled = true;
+            try {
+                const updated = await api('/api/quotes/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(request)
+                });
+                state.settings = updated;
+                updateMetrics();
+                showMessage('Pengaturan chatbox quotes berhasil disimpan dan disiarkan ke semua klien.', 'success');
+            } catch (err) {
+                showMessage(err.message || 'Gagal menyimpan pengaturan.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function saveQuote(event) {
+            event.preventDefault();
+            const text = byId('quoteText').value.trim();
+            if (!text) return showMessage('Teks quote tidak boleh kosong.', 'error');
+
+            const request = {
+                text,
+                author: byId('quoteAuthor').value.trim() || 'Anonim',
+                category: byId('quoteCategory').value || 'Umum',
+                isActive: byId('quoteIsActive').checked
+            };
+
+            const btn = byId('saveQuoteBtn');
+            btn.disabled = true;
+            try {
+                if (state.editingId) {
+                    await api(`/api/quotes/${state.editingId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(request)
+                    });
+                    showMessage('Quote berhasil diperbarui.', 'success');
+                } else {
+                    await api('/api/quotes', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(request)
+                    });
+                    showMessage('Quote baru berhasil disimpan.', 'success');
+                }
+                resetQuoteForm();
+                await loadAllData();
+            } catch (err) {
+                showMessage(err.message || 'Gagal menyimpan quote.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function resetQuoteForm() {
+            state.editingId = null;
+            byId('quoteForm').reset();
+            byId('charCount').textContent = '0 / 500';
+            byId('quoteFormTitle').innerHTML = '<i class="fas fa-pen-nib" style="color:var(--accent-color)"></i> Tambah Quote Baru';
+            byId('saveQuoteBtn').innerHTML = '<i class="fas fa-plus"></i> Simpan Quote';
+            byId('cancelQuoteEditBtn').hidden = true;
+            byId('quoteIsActive').checked = true;
+        }
+
+        async function broadcastCurrentFormQuote() {
+            const text = byId('quoteText').value.trim();
+            if (!text) return showMessage('Ketikkan teks quote terlebih dahulu untuk disiarkan.', 'error');
+
+            const author = byId('quoteAuthor').value.trim() || 'Admin';
+            const duration = Number(byId('settingDuration').value) || 15;
+
+            try {
+                const res = await api('/api/quotes/broadcast', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customText: text, customAuthor: author, displayDurationSeconds: duration })
+                });
+                showMessage(res.message || 'Quote berhasil dikirim langsung ke seluruh komputer klien!', 'success');
+                runPreviewSimulationWithData(text, author, duration);
+            } catch (err) {
+                showMessage(err.message || 'Gagal menyiarkan quote.', 'error');
+            }
+        }
+
+        async function broadcastQuote(quoteId) {
+            try {
+                const res = await api('/api/quotes/broadcast', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quoteId })
+                });
+                showMessage(res.message || 'Quote berhasil dikirimkan ke komputer klien!', 'success');
+                if (res.quote) {
+                    runPreviewSimulationWithData(res.quote.text, res.quote.author, res.durationSeconds);
+                }
+            } catch (err) {
+                showMessage(err.message || 'Gagal menyiarkan quote.', 'error');
+            }
+        }
+
+        function runPreviewSimulation() {
+            const text = byId('quoteText').value.trim() ||
+                (state.quotes.length ? state.quotes[0].text : 'Pendidikan adalah senjata paling mematikan di dunia, karena dengan pendidikan Anda dapat mengubah dunia.');
+            const author = byId('quoteAuthor').value.trim() ||
+                (state.quotes.length ? state.quotes[0].author : 'Nelson Mandela');
+            const duration = Number(byId('settingDuration').value) || 15;
+            runPreviewSimulationWithData(text, author, duration);
+        }
+
+        function runPreviewSimulationWithData(text, author, durationSeconds) {
+            const bubble = byId('previewBubble');
+            const progress = byId('previewProgress');
+
+            byId('previewText').textContent = `"${text}"`;
+            byId('previewAuthor').textContent = author ? `— ${author}` : '— Anonim';
+
+            bubble.style.display = 'block';
+            bubble.style.opacity = '1';
+            progress.style.transition = 'none';
+            progress.style.width = '100%';
+
+            clearTimeout(state.previewTimer);
+            clearInterval(state.previewProgressTimer);
+
+            const startTime = Date.now();
+            const totalMs = durationSeconds * 1000;
+
+            state.previewProgressTimer = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const remaining = Math.max(0, totalMs - elapsed);
+                const percent = (remaining / totalMs) * 100;
+                progress.style.width = `${percent}%`;
+
+                if (remaining <= 0) {
+                    clearInterval(state.previewProgressTimer);
+                    bubble.style.opacity = '0.35';
+                }
+            }, 100);
+
+            state.previewTimer = setTimeout(() => {
+                bubble.style.opacity = '0.35';
+            }, totalMs);
+        }
+
+        function hidePreviewBubble() {
+            const bubble = byId('previewBubble');
+            bubble.style.display = 'none';
+            clearTimeout(state.previewTimer);
+            clearInterval(state.previewProgressTimer);
+        }
+
+        function showMessage(text, type = 'success') {
+            const box = byId('message');
+            box.className = type;
+            box.textContent = text;
+            box.hidden = false;
+            clearTimeout(showMessage.timer);
+            showMessage.timer = setTimeout(() => { box.hidden = true; }, 5000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+        }
+    </script>
+</body>
+</html>
+

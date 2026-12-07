@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Management System Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --danger-color: #ef4444;
+            --warning-color: #f97316;
+            --success-color: #22c55e;
+            --info-color: #3b82f6;
+
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .admin-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+        }
+
+        .nav-section-title {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            letter-spacing: 0.05em;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            color: var(--primary-color);
+            background: var(--bg-tertiary);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: var(--bg-tertiary);
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            flex: 1;
+            padding: 2rem;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 400px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .notifications {
+            position: relative;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .notifications:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .notifications .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger-color);
+            color: white;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            font-weight: 600;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card.danger::before {
+            background: linear-gradient(90deg, var(--danger-color), #dc2626);
+        }
+
+        .stat-card.success::before {
+            background: linear-gradient(90deg, var(--success-color), #16a34a);
+        }
+
+        .stat-card.warning::before {
+            background: linear-gradient(90deg, var(--warning-color), #ea580c);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .stat-icon.danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, var(--success-color), #16a34a);
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, var(--warning-color), #ea580c);
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--success-color);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-tertiary);
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-info {
+            background: var(--info-color, #397ca7);
+            color: white;
+            border-color: var(--info-color, #397ca7);
+        }
+
+        .btn-info:hover {
+            filter: brightness(0.9);
+            border-color: var(--info-color, #397ca7);
+        }
+
+        .btn-danger {
+            background: var(--danger-color, #b94b48);
+            color: white;
+            border-color: var(--danger-color, #b94b48);
+        }
+
+        .btn-danger:hover {
+            filter: brightness(0.9);
+            border-color: var(--danger-color, #b94b48);
+        }
+
+        .btn-warning {
+            background: var(--warning-color, #f59e0b);
+            color: white;
+            border-color: var(--warning-color, #f59e0b);
+        }
+
+        .btn-warning:hover {
+            filter: brightness(0.9);
+            border-color: var(--warning-color, #f59e0b);
+        }
+
+        .btn-success {
+            background: var(--success-color, #39856b);
+            color: white;
+            border-color: var(--success-color, #39856b);
+        }
+
+        .btn-success:hover {
+            filter: brightness(0.9);
+            border-color: var(--success-color, #39856b);
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .session-filters {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(140px, 1fr)) auto;
+            align-items: end;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .session-filter label {
+            display: block;
+            margin-bottom: 0.35rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .session-filter input,
+        .session-filter select {
+            width: 100%;
+            min-height: 38px;
+            padding: 0.45rem 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.4rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font: inherit;
+        }
+
+        @media (max-width: 768px) {
+            .session-filters {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .sessions-panel-body {
+            max-height: 420px;
+            overflow-y: auto;
+            overflow-x: auto;
+            padding-right: 0.25rem;
+        }
+
+        /* Client Cards */
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            max-height: 420px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1rem;
+        }
+
+        .client-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: var(--transition);
+        }
+
+        .client-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .client-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .client-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .client-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .client-status.online {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .client-status.offline {
+            background: var(--text-tertiary);
+            color: white;
+        }
+
+        .client-status.busy {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .client-status.idle {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .client-status.in-session {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .client-status.locked {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .client-status.paused {
+            background: #d97706;
+            color: white;
+        }
+
+        .client-info {
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .client-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Table Scroll Wrappers */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .table-scroll {
+            max-height: min(65vh, 560px);
+            overflow-y: auto;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            scrollbar-width: thin;
+        }
+
+        .table-scroll .sessions-table {
+            display: table !important;
+            width: 100% !important;
+            min-width: 860px;
+            margin-top: 0 !important;
+            border: none !important;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table-scroll .sessions-table th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--bg-tertiary);
+            box-shadow: inset 0 -1px 0 var(--border-color);
+            white-space: nowrap;
+        }
+
+        .table-scroll .sessions-table td {
+            white-space: nowrap;
+        }
+
+        .sessions-panel-body .sessions-table {
+            display: table !important;
+            width: 100% !important;
+            min-width: 600px;
+            margin-top: 0 !important;
+            border: none !important;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .sessions-panel-body .sessions-table th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--bg-tertiary);
+            box-shadow: inset 0 -1px 0 var(--border-color);
+            white-space: nowrap;
+        }
+
+        .sessions-panel-body .sessions-table td {
+            white-space: nowrap;
+        }
+
+        /* Sessions Table */
+        .sessions-table {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .sessions-table th,
+        .sessions-table td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sessions-table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sessions-table tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-toggle {
+                display: flex;
+            }
+
+            .header {
+                padding: 0 1rem;
+            }
+
+            .search-bar {
+                width: 200px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-content {
+                padding: 1rem;
+            }
+
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-section-title {
+                display: none;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--bg-tertiary);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-tertiary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: var(--text-tertiary);
+        }
+
+        .mb-3 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-3 {
+            margin-top: 1rem;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Toast Notifications */
+        .toast-notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 10000;
+            min-width: 300px;
+            max-width: 400px;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        .toast-order {
+            min-width: 350px;
+            max-width: 450px;
+            border-left-width: 6px;
+        }
+
+        .toast-notification.toast-success {
+            background: #10b981;
+            color: white;
+            border-left-color: #059669;
+        }
+
+        .toast-notification.toast-error {
+            background: #ef4444;
+            color: white;
+            border-left-color: #dc2626;
+        }
+
+        .toast-notification.toast-warning {
+            background: #f59e0b;
+            color: white;
+            border-left-color: #d97706;
+        }
+
+        .toast-notification.toast-info {
+            background: #3b82f6;
+            color: white;
+            border-left-color: #2563eb;
+        }
+
+        .toast-notification.toast-new {
+            background: #10b981;
+            color: white;
+            border-left-color: #059669;
+        }
+
+        .toast-notification.toast-ready {
+            background: #f59e0b;
+            color: white;
+            border-left-color: #d97706;
+        }
+
+        .toast-notification.toast-cancelled {
+            background: #ef4444;
+            color: white;
+            border-left-color: #dc2626;
+        }
+
+        .toast-content {
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast-order .toast-content {
+            padding: 0;
+        }
+
+        .toast-header {
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .toast-body {
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.1);
+            border-bottom-left-radius: 0.5rem;
+            border-bottom-right-radius: 0.5rem;
+        }
+
+        .toast-content i {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .toast-content span {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .toast-header strong {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .toast-close:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        /* Responsive adjustments for toasts */
+        @media (max-width: 768px) {
+            .toast-notification {
+                right: 0.5rem;
+                left: 0.5rem;
+                min-width: auto;
+                max-width: none;
+            }
+
+            .toast-order {
+                min-width: auto;
+                max-width: none;
+            }
+        }
+
+        /* ========================================================
+           CUSTOM MODAL WINDOWS (JENDELA BARU IN-APP TANPA BROWSER POPUP)
+           ======================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 220ms ease, visibility 220ms ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-window {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.95) translateY(-10px);
+            transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-window {
+            transform: scale(1) translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+        .modal-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            font-size: 1.15rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .modal-close-btn:hover {
+            color: var(--danger-color);
+            background: var(--bg-primary);
+        }
+        .modal-body {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+        }
+
+        /* Confirmation Modal Layout */
+        .modal-confirm-layout {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .modal-confirm-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(79, 70, 229, 0.12);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .modal-confirm-icon-wrap.warning {
+            background: rgba(249, 115, 22, 0.14);
+            color: var(--warning-color);
+        }
+        .modal-confirm-icon-wrap.danger {
+            background: rgba(239, 68, 68, 0.14);
+            color: var(--danger-color);
+        }
+        .modal-confirm-icon-wrap.success {
+            background: rgba(34, 197, 94, 0.14);
+            color: var(--success-color);
+        }
+        .modal-message-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.45;
+        }
+        .modal-message-desc {
+            margin: 6px 0 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Extend Session Modal Layout */
+        .extend-user-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .extend-user-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--success-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .extend-presets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .extend-preset-btn {
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .extend-preset-btn:hover, .extend-preset-btn.active {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(79, 70, 229, 0.08);
+        }
+    </style>
+    <link rel="stylesheet" href="./cafe-admin-theme.css?v=26">
+</head>
+<body data-theme="light">
+    <div class="admin-container">
+        <header class="brand-banner">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-desktop"></i></div>
+            <div class="brand-copy">
+                <strong>PC MANAGEMENT SYSTEM</strong>
+                <span>Perpustakaan Daerah Tuban</span>
+            </div>
+        </header>
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-desktop"></i>
+                    <span>PC Management</span>
+                </div>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="javascript:void(0)" class="nav-item active" onclick="showSection('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="javascript:void(0)" class="nav-item" onclick="showSection('clients')">
+                    <i class="fas fa-desktop"></i>
+                    <span>Komputer</span>
+                    <span class="badge" id="onlineClients">0</span>
+                </a>
+                <a href="javascript:void(0)" class="nav-item" onclick="showSection('sessions')">
+                    <i class="fas fa-clock"></i>
+                    <span>Sessions</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/user-management.html" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </a>
+                <a href="/admin/reports.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Control</div>
+                <a href="javascript:void(0)" class="nav-item" onclick="showNotification('Please select a client from the Clients section first', 'info'); showSection('clients')">
+                    <i class="fas fa-desktop"></i>
+                    <span>Lihat Layar</span>
+                </a>
+                <a href="/admin/system-info.html" class="nav-item">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Info Sistem</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section" aria-label="Tentang">
+                <div class="nav-section-title">Tentang</div>
+                <a href="/admin/about.html?v=1" class="nav-item" data-nav-key="about">
+                    <i class="fas fa-code-branch" aria-hidden="true"></i>
+                    <span>Tentang Proyek</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="dashboardSearch" placeholder="Search clients, sessions, or users...">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </button>
+                    <div style="font-weight: 600; color: var(--text-primary);">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="content-section active">
+                <h1 class="page-title">Dashboard</h1>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-desktop"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Total Komputer</div>
+                            <div class="stat-value" id="totalClients">0</div>
+                            <div class="stat-change positive">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Total Users</div>
+                            <div class="stat-value" id="activeUsers">0</div>
+                            <div class="stat-change positive">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Active Sessions</div>
+                            <div class="stat-value" id="activeSessions">0</div>
+                            <div class="stat-change">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid (Dashboard Preview) -->
+                <div class="main-grid">
+                    <!-- Clients Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-desktop"></i>
+                                Komputer Terhubung
+                            </h2>
+                            <div class="card-actions">
+                                <button class="btn btn-sm" onclick="refreshClients()">
+                                    <i class="fas fa-sync-alt"></i>
+                                    Refresh
+                                </button>
+                                <button class="btn btn-primary btn-sm" onclick="showAllClients()">
+                                    <i class="fas fa-list"></i>
+                                    View All
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="clients-grid" id="clientsList">
+                                <div class="text-center text-muted mb-3">
+                                    <div class="loading"></div>
+                                    <p>Memuat komputer...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sessions Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-clock"></i>
+                                Recent Sessions
+                            </h2>
+                            <div class="card-actions">
+                                <button class="btn btn-sm" onclick="refreshSessions()">
+                                    <i class="fas fa-sync-alt"></i>
+                                    Refresh
+                                </button>
+                                <button class="btn btn-primary btn-sm" onclick="showAllSessions()">
+                                    <i class="fas fa-list"></i>
+                                    View All
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body sessions-panel-body">
+                            <table class="sessions-table" id="sessionsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Client</th>
+                                        <th>User</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sessionsList">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            <div class="loading"></div>
+                                            Loading sessions...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clients Section -->
+            <div id="clients-section" class="content-section" style="display: none;">
+                <h1 class="page-title">Client Management</h1>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-desktop"></i>
+                            Semua Komputer
+                        </h2>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-warning" onclick="restartAllActiveClients()" title="Mulai ulang semua PC yang sedang aktif">
+                                <i class="fas fa-rotate"></i>
+                                Mulai Ulang Semua PC
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="shutdownAllActiveClients()" title="Matikan semua PC yang sedang aktif">
+                                <i class="fas fa-power-off"></i>
+                                Matikan Semua PC
+                            </button>
+                            <button class="btn btn-sm" onclick="refreshClients()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="clients-grid" id="clientsListFull">
+                            <div class="text-center text-muted mb-3">
+                                <div class="loading"></div>
+                                <p>Memuat komputer...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sessions Section -->
+            <div id="sessions-section" class="content-section" style="display: none;">
+                <h1 class="page-title">Manajemen Sesi</h1>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-clock"></i>
+                            All Sessions
+                        </h2>
+                        <div class="card-actions">
+                            <button class="btn btn-sm" onclick="refreshSessions()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="session-filters" role="search" aria-label="Filter sesi">
+                            <div class="session-filter">
+                                <label for="sessionDateFrom">Dari tanggal</label>
+                                <input type="date" id="sessionDateFrom" onchange="loadSessions()">
+                            </div>
+                            <div class="session-filter">
+                                <label for="sessionDateTo">Sampai tanggal</label>
+                                <input type="date" id="sessionDateTo" onchange="loadSessions()">
+                            </div>
+                            <div class="session-filter">
+                                <label for="sessionUserFilter">Pengguna</label>
+                                <select id="sessionUserFilter" onchange="loadSessions()">
+                                    <option value="">Semua pengguna</option>
+                                </select>
+                            </div>
+                            <div class="session-filter">
+                                <label for="sessionClientFilter">Komputer</label>
+                                <select id="sessionClientFilter" onchange="loadSessions()">
+                                    <option value="">Semua komputer</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-sm" type="button" onclick="clearSessionFilters()" title="Hapus filter">
+                                <i class="fas fa-eraser" aria-hidden="true"></i>
+                                Reset
+                            </button>
+                        </div>
+                        <div class="table-wrap table-scroll">
+                            <table class="sessions-table" id="sessionsTableFull">
+                                <thead>
+                                    <tr>
+                                        <th>Client</th>
+                                        <th>User</th>
+                                        <th>Tanggal</th>
+                                        <th>Waktu Dimulai (WIB)</th>
+                                        <th>Waktu Selesai (WIB)</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sessionsListFull">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">
+                                            <div class="loading"></div>
+                                            Loading sessions...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+        </main>
+
+        <!-- ========================================================
+             MODAL WINDOW 1: KONFIRMASI UMUM (JENDELA BARU IN-APP)
+             ======================================================== -->
+        <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" hidden>
+            <div class="modal-window">
+                <div class="modal-header">
+                    <h3><i class="fas fa-question-circle" style="color: var(--primary-color)"></i> <span id="confirmModalTitle">Konfirmasi Tindakan</span></h3>
+                    <button class="modal-close-btn" type="button" id="confirmModalClose" aria-label="Tutup"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-confirm-layout">
+                        <div class="modal-confirm-icon-wrap" id="confirmModalIconWrap">
+                            <i class="fas fa-desktop" id="confirmModalBigIcon"></i>
+                        </div>
+                        <div>
+                            <div class="modal-message-title" id="confirmModalMessage">Apakah Anda yakin?</div>
+                            <p class="modal-message-desc" id="confirmModalDesc">Tindakan ini akan diproses langsung ke sistem.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" id="confirmModalCancel">Batal</button>
+                    <button class="btn btn-primary" type="button" id="confirmModalOk">Ya, Konfirmasi</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================
+             MODAL WINDOW 2: TAMBAH DURASI SESI (JENDELA BARU IN-APP)
+             ======================================================== -->
+        <div class="modal-overlay" id="extendSessionModal" role="dialog" aria-modal="true" hidden>
+            <div class="modal-window">
+                <div class="modal-header">
+                    <h3><i class="fas fa-clock" style="color: var(--success-color)"></i> <span id="extendModalTitle">Tambah Durasi Sesi Pengguna</span></h3>
+                    <button class="modal-close-btn" type="button" id="extendModalClose" aria-label="Tutup"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="extend-user-card" id="extendUserCard">
+                        <div class="extend-user-icon"><i class="fas fa-user"></i></div>
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem;" id="extendModalUserName">Nama Pengguna</div>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary);" id="extendModalClientName">Komputer: —</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">
+                            Pilih Cepat Tambahan Waktu:
+                        </label>
+                        <div class="extend-presets-grid">
+                            <button type="button" class="extend-preset-btn" onclick="selectExtendPreset(15)">+15 mnt</button>
+                            <button type="button" class="extend-preset-btn active" onclick="selectExtendPreset(30)">+30 mnt</button>
+                            <button type="button" class="extend-preset-btn" onclick="selectExtendPreset(60)">+60 mnt</button>
+                            <button type="button" class="extend-preset-btn" onclick="selectExtendPreset(120)">+120 mnt</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="extendMinutesInput" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">
+                            Atau Masukkan Menit Manual:
+                        </label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" id="extendMinutesInput" min="1" max="1440" step="1" value="30" class="form-control" style="width: 100%; min-height: 38px; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+                            <span style="font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">Menit</span>
+                        </div>
+                        <small style="display: block; margin-top: 6px; color: var(--text-secondary); font-size: 0.78rem;">
+                            <i class="fas fa-info-circle"></i> Durasi sesi akan langsung bertambah dan timer layar client otomatis terupdate.
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" id="extendModalCancel">Batal</button>
+                    <button class="btn btn-success" type="button" id="extendModalOk"><i class="fas fa-plus-circle"></i> Tambah Durasi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SignalR Client Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+
+    <script>
+        // Global variables
+        let currentSection = 'dashboard';
+        let isDarkMode = false;
+        let connection = null;
+        let currentClientsList = [];
+        let currentSessionsList = [];
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[c]);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            setupCrossTabThemeSync();
+            initializeSignalR();
+            loadSessionFilterOptions();
+            loadData();
+            setupEventListeners();
+            startAutoRefresh();
+        });
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Mobile menu toggle
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 768 &&
+                    !e.target.closest('.sidebar') &&
+                    !e.target.closest('.mobile-menu-toggle')) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            });
+
+            // Window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            });
+
+            const dashboardSearch = document.getElementById('dashboardSearch');
+            if (dashboardSearch) {
+                dashboardSearch.addEventListener('input', filterDashboardContent);
+            }
+
+        }
+
+        async function loadSessionFilterOptions() {
+            try {
+                const [usersResponse, clientsResponse] = await Promise.all([
+                    fetch('/api/auth/users'),
+                    fetch('/api/admin/clients')
+                ]);
+                if (!usersResponse.ok || !clientsResponse.ok) throw new Error('Gagal memuat opsi filter sesi');
+
+                const [users, clients] = await Promise.all([usersResponse.json(), clientsResponse.json()]);
+                const userFilter = document.getElementById('sessionUserFilter');
+                const clientFilter = document.getElementById('sessionClientFilter');
+
+                users.sort((a, b) => a.username.localeCompare(b.username)).forEach(user => {
+                    userFilter.add(new Option(user.username, user.id));
+                });
+                clients.sort((a, b) => a.name.localeCompare(b.name)).forEach(client => {
+                    clientFilter.add(new Option(client.name, client.id));
+                });
+            } catch (error) {
+                console.error('Error loading session filter options:', error);
+            }
+        }
+
+        function clearSessionFilters() {
+            document.getElementById('sessionDateFrom').value = '';
+            document.getElementById('sessionDateTo').value = '';
+            document.getElementById('sessionUserFilter').value = '';
+            document.getElementById('sessionClientFilter').value = '';
+            return loadSessions();
+        }
+
+        function filterDashboardContent() {
+            const searchTerm = document.getElementById('dashboardSearch').value.trim().toLowerCase();
+
+            document.querySelectorAll('.client-card').forEach(card => {
+                card.style.display = card.textContent.toLowerCase().includes(searchTerm) ? '' : 'none';
+            });
+
+            document.querySelectorAll('#sessionsList tr, #sessionsListFull tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        // Theme Management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+        }
+
+        // Cross-tab theme synchronization
+        function setupCrossTabThemeSync() {
+            // Listen for storage changes from other tabs
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'theme' && e.newValue !== null) {
+                    setTheme(e.newValue);
+                }
+            });
+
+            // Use a custom event for same-tab communication
+            window.addEventListener('themeChanged', function(e) {
+                if (e.detail && e.detail.theme) {
+                    // Apply theme immediately for same-tab events
+                    applyTheme(e.detail.theme);
+                }
+            });
+        }
+
+        function applyTheme(theme) {
+            isDarkMode = theme === 'dark';
+            document.body.setAttribute('data-theme', theme);
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        function setTheme(theme) {
+            isDarkMode = theme === 'dark';
+            document.body.setAttribute('data-theme', theme);
+            const icon = document.getElementById('theme-icon');
+            icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('theme', theme);
+
+            // Notify other admin pages of theme change
+            window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
+        }
+
+        // SignalR Connection
+        function initializeSignalR() {
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl('/hub/cafemanagement')
+                .withAutomaticReconnect()
+                .build();
+
+            // Listen for client status updates
+            connection.on("ClientStatusUpdated", function (client) {
+                console.log('Client status updated:', client);
+                // Update the client in the UI
+                updateClientInList(client);
+                // Refresh stats to update online count
+                loadStats();
+            });
+
+            // Listen for client disconnections
+            connection.on("ClientDisconnected", function (clientId) {
+                console.log('Client disconnected:', clientId);
+                // Refresh clients list and stats
+                loadClients();
+                loadStats();
+            });
+
+            // Listen for session lifecycle events
+            connection.on("SessionStarted", function (session) {
+                console.log('Session started:', session);
+                loadSessions();
+                loadStats();
+            });
+
+            connection.on("SessionEnded", function (session) {
+                console.log('Session ended:', session);
+                loadSessions();
+                loadStats();
+            });
+
+            connection.on("SessionPaused", function (payload) {
+                console.log('Session paused:', payload);
+                loadSessions();
+                loadStats();
+            });
+
+            connection.on("SessionResumed", function (session) {
+                console.log('Session resumed:', session);
+                loadSessions();
+                loadStats();
+            });
+
+            connection.on("SessionExtended", function (session) {
+                console.log('Session extended:', session);
+                loadSessions();
+                loadStats();
+            });
+
+            // Start the connection
+            connection.start()
+                .then(function () {
+                    console.log('SignalR connected successfully');
+                    // Join admin group to receive updates
+                    connection.invoke("JoinAdminGroup")
+                        .catch(function (err) {
+                            console.error('Error joining admin group:', err);
+                        });
+                })
+                .catch(function (err) {
+                    console.error('Error starting SignalR connection:', err);
+                });
+        }
+
+        function getClientStatusInfo(client) {
+            const statusValue = Number(client?.status ?? 0);
+            const isActive = typeof client?.isOnline === 'boolean'
+                ? client.isOnline
+                : statusValue !== 0;
+
+            if (!isActive) {
+                return { className: 'offline', text: 'Mati' };
+            }
+
+            switch (statusValue) {
+                case 1:
+                    return { className: 'idle', text: 'Nyala' };
+                case 2:
+                    return { className: 'online', text: 'Nyala' };
+                case 3:
+                    return { className: 'in-session', text: 'Nyala' };
+                case 4:
+                    return { className: 'locked', text: 'Nyala' };
+                default:
+                    return { className: 'online', text: 'Nyala' };
+            }
+        }
+
+        // Update client in the list and keep online computers at the top
+        function updateClientInList(updatedClient) {
+            const statusInfo = getClientStatusInfo(updatedClient);
+
+            const clientCard = document.querySelector(`#clientsList [data-client-id="${updatedClient.id}"]`);
+            if (clientCard) {
+                const statusElement = clientCard.querySelector('.client-status');
+                if (statusElement) {
+                    statusElement.className = `client-status ${statusInfo.className}`;
+                    statusElement.textContent = statusInfo.text;
+                }
+            }
+
+            const clientCardFull = document.querySelector(`#clientsListFull [data-client-id="${updatedClient.id}"]`);
+            if (clientCardFull) {
+                const statusElement = clientCardFull.querySelector('.client-status');
+                if (statusElement) {
+                    statusElement.className = `client-status ${statusInfo.className}`;
+                    statusElement.textContent = statusInfo.text;
+                }
+            }
+
+            // Muat ulang dan urutkan agar komputer yang nyala selalu berada di paling atas
+            loadClients();
+        }
+
+        function toggleTheme() {
+            setTheme(isDarkMode ? 'light' : 'dark');
+        }
+
+        // Sidebar Management
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        function showSection(section, sourceEvent) {
+            // Prevent default anchor behavior
+            if (sourceEvent) {
+                sourceEvent.preventDefault();
+            }
+
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Find the clicked nav item
+            const clickedNav = document.querySelector(`[data-nav-key="${section}"]`);
+            if (clickedNav) {
+                clickedNav.classList.add('active');
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.classList.remove('active');
+                sec.style.display = 'none';
+            });
+
+            // Show selected section
+            const targetSection = document.getElementById(`${section}-section`);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                targetSection.style.display = 'block';
+            }
+
+            currentSection = section;
+
+            // Close mobile sidebar
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+
+            // Load section-specific data
+            if (section === 'clients') {
+                loadClients();
+            } else if (section === 'sessions') {
+                loadSessions();
+            } else {
+                loadData();
+            }
+        }
+
+        // Data Loading
+        function loadData() {
+            loadStats();
+            loadClients();
+            loadSessions();
+        }
+
+        async function loadStats() {
+            try {
+                const [statsResponse, usersResponse] = await Promise.all([
+                    fetch('/api/admin/stats'),
+                    fetch('/api/auth/users').catch(() => null)
+                ]);
+                const stats = statsResponse && statsResponse.ok ? await statsResponse.json() : {};
+                let userCount = stats.totalUsers ?? stats.activeUsers;
+
+                if ((userCount === undefined || userCount === 0) && usersResponse && usersResponse.ok) {
+                    const users = await usersResponse.json();
+                    if (Array.isArray(users)) {
+                        userCount = users.length;
+                    }
+                }
+
+                updateStatCard('totalClients', stats.totalClients || 0);
+                updateStatCard('activeUsers', userCount || 0);
+                updateStatCard('activeSessions', stats.activeSessions || 0);
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadClients() {
+            const clientsList = document.getElementById('clientsList');
+            const clientsListFull = document.getElementById('clientsListFull');
+
+            try {
+                const response = await fetch('/api/admin/clients');
+                const clients = await response.json();
+                const rawClients = Array.isArray(clients) ? clients : [];
+                updateOnlineClients(rawClients.filter(client => client.isOnline === true).length);
+
+                const clientStatusMap = rawClients.map(client => {
+                    const statusInfo = getClientStatusInfo(client);
+
+                    return {
+                        ...client,
+                        statusClass: statusInfo.className,
+                        statusText: statusInfo.text,
+                        isOnlineComputed: statusInfo.text === 'Nyala' || client.isOnline === true
+                    };
+                });
+
+                // Urutkan komputer: komputer yang nyala berada di urutan paling atas
+                clientStatusMap.sort((a, b) => {
+                    const aOnline = a.isOnlineComputed ? 1 : 0;
+                    const bOnline = b.isOnlineComputed ? 1 : 0;
+                    if (aOnline !== bOnline) {
+                        return bOnline - aOnline; // 1 (Nyala) sebelum 0 (Mati)
+                    }
+                    return (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' }) || (a.id - b.id);
+                });
+
+                currentClientsList = clientStatusMap;
+
+                const clientsHtml = clientStatusMap.length === 0 ? `
+                    <div class="text-center text-muted">
+                        <i class="fas fa-desktop" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No clients connected</p>
+                    </div>
+                ` : clientStatusMap.map(client => {
+                    const statusClass = client.statusClass;
+                    const statusText = client.statusText;
+
+                    return `
+                    <div class="client-card" data-client-id="${client.id}">
+                        <div class="client-header">
+                            <div class="client-name">
+                                <i class="fas fa-desktop"></i>
+                                ${client.name}
+                            </div>
+                            <span class="client-status ${statusClass}">
+                                ${statusText}
+                            </span>
+                        </div>
+                        <div class="client-info">
+                            <div><strong>IP:</strong> ${client.ipAddress || 'N/A'}</div>
+                            <div><strong>MAC:</strong> ${client.macAddress || 'N/A'}</div>
+                            <div><strong>Session:</strong> ${client.currentSessionId ? `#${client.currentSessionId}` : 'None'}</div>
+                        </div>
+                        <div class="client-actions">
+                            <button class="btn btn-sm btn-primary" onclick="viewClient(${client.id})" title="Lihat Layar">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </button>
+                            ${client.isOnline ? `
+                                <button class="btn btn-sm btn-warning" onclick="lockClient(${client.id})" title="Kunci Layar Komputer">
+                                    <i class="fas fa-lock"></i>
+                                    Kunci
+                                </button>
+                                <button class="btn btn-sm btn-success" onclick="unlockClient(${client.id})" title="Buka Kunci Layar Komputer">
+                                    <i class="fas fa-unlock"></i>
+                                    Buka Kunci
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-info" onclick="viewSystemInfo(${client.id})" title="Lihat Info Sistem Komputer">
+                                <i class="fas fa-info-circle"></i>
+                                Info Sistem
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="removeClient(${client.id})">
+                                <i class="fas fa-trash"></i>
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+                }).join('');
+
+                // Update both client lists
+                if (clientsList) clientsList.innerHTML = clientsHtml;
+                if (clientsListFull) clientsListFull.innerHTML = clientsHtml;
+                filterDashboardContent();
+
+            } catch (error) {
+                const errorHtml = `
+                    <div class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Error loading clients</p>
+                    </div>
+                `;
+
+                if (clientsList) clientsList.innerHTML = errorHtml;
+                if (clientsListFull) clientsListFull.innerHTML = errorHtml;
+            }
+        }
+
+        async function loadSessions() {
+            const sessionsList = document.getElementById('sessionsList');
+            const sessionsListFull = document.getElementById('sessionsListFull');
+
+            try {
+                const sessionsUrl = new URL('/api/admin/sessions', window.location.origin);
+                const dateFrom = document.getElementById('sessionDateFrom')?.value;
+                const dateTo = document.getElementById('sessionDateTo')?.value;
+                const userId = document.getElementById('sessionUserFilter')?.value;
+                const clientId = document.getElementById('sessionClientFilter')?.value;
+                if (dateFrom) sessionsUrl.searchParams.set('dateFrom', dateFrom);
+                if (dateTo) sessionsUrl.searchParams.set('dateTo', dateTo);
+                if (userId) sessionsUrl.searchParams.set('userId', userId);
+                if (clientId) sessionsUrl.searchParams.set('clientId', clientId);
+
+                const response = await fetch(sessionsUrl.toString());
+                if (!response.ok) {
+                    throw new Error(`Gagal memuat sesi (HTTP ${response.status})`);
+                }
+                const data = await response.json();
+                const sessionArray = Array.isArray(data) ? data : (data && data.items ? data.items : []);
+                currentSessionsList = sessionArray;
+                const sessions = sessionArray.filter(session => {
+                    const sessionDate = getSessionDateKey(session.startTime);
+                    const dateFrom = document.getElementById('sessionDateFrom')?.value;
+                    const dateTo = document.getElementById('sessionDateTo')?.value;
+                    const userId = document.getElementById('sessionUserFilter')?.value;
+                    const clientId = document.getElementById('sessionClientFilter')?.value;
+
+                    return (!dateFrom || sessionDate >= dateFrom) &&
+                        (!dateTo || sessionDate <= dateTo) &&
+                        (!userId || Number(session.userId) === Number(userId)) &&
+                        (!clientId || Number(session.clientId) === Number(clientId));
+                });
+
+                const sessionsHtml = sessions.length === 0 ? `
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            <i class="fas fa-clock" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                            <p>Tidak ada sesi yang cocok dengan filter</p>
+                        </td>
+                    </tr>
+                ` : sessions.map(session => {
+                    const isPaused = Boolean(session.isPaused || String(session.status).toLowerCase() === 'paused');
+                    const isRunning = isPaused || String(session.status).toLowerCase() === 'active';
+                    const statusText = isPaused ? 'Dijeda' : session.status;
+                    const statusClass = isPaused ? 'paused' : String(session.status).toLowerCase();
+                    const runningText = session.endTime ? formatSessionClockWib(session.endTime) : (isPaused ? 'Dijeda' : (String(session.status).toLowerCase() === 'active' ? 'Berlangsung' : '—'));
+
+                    return `
+                    <tr>
+                        <td>${session.clientName || 'Unknown'}</td>
+                        <td>${session.userName || 'Guest'}</td>
+                        <td>${formatSessionDateWib(session.startTime)}</td>
+                        <td>${formatSessionClockWib(session.startTime)}</td>
+                        <td>${runningText}</td>
+                        <td>${session.duration || `${session.durationMinutes || 0} min`}</td>
+                        <td>
+                            <span class="client-status ${statusClass}">
+                                ${statusText}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="client-actions">
+                                ${isRunning ? `
+                                    <button class="btn btn-sm btn-danger" onclick="endSession(${session.id})">
+                                        <i class="fas fa-stop"></i>
+                                        End
+                                    </button>
+                                    ${session.userId ? `
+                                        <button class="btn btn-sm btn-success" onclick="extendSession(${session.id})" title="Tambah durasi user ini">
+                                            <i class="fas fa-clock"></i>
+                                            Tambah Durasi
+                                        </button>
+                                    ` : ''}
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                }).join('');
+
+                const dashboardSessionsHtml = sessions.length === 0 ? `
+                    <tr><td colspan="5" class="text-center text-muted">No active sessions</td></tr>
+                ` : sessions.map(session => {
+                    const isPaused = Boolean(session.isPaused || String(session.status).toLowerCase() === 'paused');
+                    const isRunning = isPaused || String(session.status).toLowerCase() === 'active';
+                    const statusText = isPaused ? 'Dijeda' : session.status;
+                    const statusClass = isPaused ? 'paused' : String(session.status).toLowerCase();
+
+                    return `
+                    <tr>
+                        <td>${session.clientName || 'Unknown'}</td>
+                        <td>${session.userName || 'Guest'}</td>
+                        <td>${session.duration || `${session.durationMinutes || 0} min`}</td>
+                        <td><span class="client-status ${statusClass}">${statusText}</span></td>
+                        <td>
+                            ${isRunning ? `
+                                <button class="btn btn-sm btn-danger" onclick="endSession(${session.id})"><i class="fas fa-stop"></i> End</button>
+                                ${session.userId ? `<button class="btn btn-sm btn-success" onclick="extendSession(${session.id})" title="Tambah durasi user ini"><i class="fas fa-clock"></i> Tambah Durasi</button>` : ''}
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+                }).join('');
+
+                if (sessionsList) sessionsList.innerHTML = dashboardSessionsHtml;
+                if (sessionsListFull) sessionsListFull.innerHTML = sessionsHtml;
+                filterDashboardContent();
+
+            } catch (error) {
+                const errorHtml = `
+                    <tr>
+                        <td colspan="8" class="text-center text-danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Error loading sessions</p>
+                        </td>
+                    </tr>
+                `;
+
+                if (sessionsList) sessionsList.innerHTML = errorHtml;
+                if (sessionsListFull) sessionsListFull.innerHTML = errorHtml;
+            }
+        }
+
+        function formatSessionTimeWib(value) {
+            if (!value) return 'N/A';
+
+            const timestamp = String(value);
+            const includesTimeZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
+            const date = new Date(includesTimeZone ? timestamp : `${timestamp}Z`);
+            if (Number.isNaN(date.getTime())) return 'N/A';
+
+            const formatted = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                dateStyle: 'long',
+                timeStyle: 'short',
+                hourCycle: 'h23'
+            }).format(date);
+
+            return `${formatted} WIB`;
+        }
+
+        function formatSessionDateWib(value) {
+            const date = parseSessionDate(value);
+            if (!date) return 'N/A';
+
+            return new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            }).format(date);
+        }
+
+        function getSessionDateKey(value) {
+            const date = parseSessionDate(value);
+            if (!date) return '';
+
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Jakarta',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(date);
+            const dateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+            return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+        }
+
+        function formatSessionClockWib(value) {
+            const date = parseSessionDate(value);
+            if (!date) return 'N/A';
+
+            return `${new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23'
+            }).format(date)} WIB`;
+        }
+
+        function parseSessionDate(value) {
+            if (!value) return null;
+
+            const timestamp = String(value);
+            const includesTimeZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
+            const date = new Date(includesTimeZone ? timestamp : `${timestamp}Z`);
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        // UI Helper Functions
+        function updateStatCard(id, value) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = value;
+                element.style.display = 'inline-flex';
+            }
+        }
+
+        function updateOnlineClients(count) {
+            const element = document.getElementById('onlineClients');
+            if (element) {
+                element.textContent = count;
+            }
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Mobile menu toggle
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 768 &&
+                    !e.target.closest('.sidebar') &&
+                    !e.target.closest('.mobile-menu-toggle')) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            });
+
+            // Window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            });
+        }
+
+        // Modal Window Handlers (Pengganti Native confirm() / prompt())
+        function showConfirmModal(options = {}) {
+            const {
+                title = 'Konfirmasi Tindakan',
+                message = 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
+                description = 'Tindakan ini akan diproses langsung ke sistem.',
+                confirmText = 'Ya, Konfirmasi',
+                cancelText = 'Batal',
+                confirmButtonClass = 'btn-primary',
+                iconClass = 'fa-question-circle',
+                iconVariant = 'primary'
+            } = options;
+
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmModal');
+                const titleEl = document.getElementById('confirmModalTitle');
+                const msgEl = document.getElementById('confirmModalMessage');
+                const descEl = document.getElementById('confirmModalDesc');
+                const iconWrap = document.getElementById('confirmModalIconWrap');
+                const bigIcon = document.getElementById('confirmModalBigIcon');
+                const okBtn = document.getElementById('confirmModalOk');
+                const cancelBtn = document.getElementById('confirmModalCancel');
+                const closeBtn = document.getElementById('confirmModalClose');
+
+                if (!modal) {
+                    resolve(false);
+                    return;
+                }
+
+                if (titleEl) titleEl.textContent = title;
+                if (msgEl) msgEl.innerHTML = message;
+                if (descEl) descEl.textContent = description;
+                if (bigIcon) bigIcon.className = `fas ${iconClass}`;
+
+                if (iconWrap) {
+                    iconWrap.className = 'modal-confirm-icon-wrap';
+                    if (iconVariant === 'danger') iconWrap.classList.add('danger');
+                    else if (iconVariant === 'warning') iconWrap.classList.add('warning');
+                    else if (iconVariant === 'success') iconWrap.classList.add('success');
+                    else if (iconVariant === 'info') iconWrap.classList.add('info');
+                }
+
+                if (okBtn) {
+                    okBtn.className = `btn ${confirmButtonClass}`;
+                    okBtn.textContent = confirmText;
+                }
+                if (cancelBtn) {
+                    cancelBtn.textContent = cancelText;
+                }
+
+                let isSettled = false;
+                const cleanup = (result) => {
+                    if (isSettled) return;
+                    isSettled = true;
+                    modal.classList.remove('active');
+                    modal.hidden = true;
+                    document.removeEventListener('keydown', handleKey);
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    closeBtn.onclick = null;
+                    modal.onclick = null;
+                    resolve(result);
+                };
+
+                const handleKey = (e) => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        cleanup(false);
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        cleanup(true);
+                    }
+                };
+
+                okBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+                closeBtn.onclick = () => cleanup(false);
+                modal.onclick = (e) => {
+                    if (e.target === modal) cleanup(false);
+                };
+                document.addEventListener('keydown', handleKey);
+
+                modal.hidden = false;
+                void modal.offsetWidth;
+                modal.classList.add('active');
+                if (okBtn) okBtn.focus();
+            });
+        }
+
+        function selectExtendPreset(minutes) {
+            const input = document.getElementById('extendMinutesInput');
+            if (input) {
+                input.value = minutes;
+            }
+            document.querySelectorAll('.extend-preset-btn').forEach(btn => {
+                const btnMinutes = parseInt(btn.textContent.replace(/\D/g, ''), 10);
+                if (btnMinutes === minutes) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function showExtendSessionModal(sessionData = {}) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('extendSessionModal');
+                const userNameEl = document.getElementById('extendModalUserName');
+                const clientNameEl = document.getElementById('extendModalClientName');
+                const input = document.getElementById('extendMinutesInput');
+                const okBtn = document.getElementById('extendModalOk');
+                const cancelBtn = document.getElementById('extendModalCancel');
+                const closeBtn = document.getElementById('extendModalClose');
+
+                if (!modal) {
+                    resolve(null);
+                    return;
+                }
+
+                const userName = sessionData.userName || sessionData.user?.username || sessionData.userId || 'Pengguna';
+                const clientName = sessionData.clientName || sessionData.client?.name || sessionData.clientId || '—';
+
+                if (userNameEl) userNameEl.textContent = userName;
+                if (clientNameEl) clientNameEl.textContent = `Komputer: ${clientName}`;
+
+                selectExtendPreset(30);
+
+                if (input) {
+                    input.oninput = () => {
+                        const currentVal = parseInt(input.value, 10);
+                        document.querySelectorAll('.extend-preset-btn').forEach(btn => {
+                            const btnMinutes = parseInt(btn.textContent.replace(/\D/g, ''), 10);
+                            if (btnMinutes === currentVal) {
+                                btn.classList.add('active');
+                            } else {
+                                btn.classList.remove('active');
+                            }
+                        });
+                    };
+                }
+
+                let isSettled = false;
+                const cleanup = (result) => {
+                    if (isSettled) return;
+                    isSettled = true;
+                    modal.classList.remove('active');
+                    modal.hidden = true;
+                    document.removeEventListener('keydown', handleKey);
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    closeBtn.onclick = null;
+                    modal.onclick = null;
+                    if (input) input.oninput = null;
+                    resolve(result);
+                };
+
+                const handleKey = (e) => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        cleanup(null);
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        submit();
+                    }
+                };
+
+                const submit = () => {
+                    const rawVal = input ? input.value : '30';
+                    const minutes = Number(String(rawVal).trim());
+                    if (!Number.isInteger(minutes) || minutes <= 0) {
+                        showNotification('Masukkan jumlah menit berupa bilangan bulat lebih dari 0.', 'warning');
+                        if (input) input.focus();
+                        return;
+                    }
+                    cleanup(minutes);
+                };
+
+                okBtn.onclick = submit;
+                cancelBtn.onclick = () => cleanup(null);
+                closeBtn.onclick = () => cleanup(null);
+                modal.onclick = (e) => {
+                    if (e.target === modal) cleanup(null);
+                };
+                document.addEventListener('keydown', handleKey);
+
+                modal.hidden = false;
+                void modal.offsetWidth;
+                modal.classList.add('active');
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            });
+        }
+
+        // Action Functions
+        function refreshClients() {
+            loadClients();
+            loadStats();
+        }
+
+        function refreshSessions() {
+            loadSessions();
+            loadStats();
+        }
+
+        function showAllClients() {
+            showSection('clients');
+        }
+
+        function showAllSessions() {
+            showSection('sessions');
+        }
+
+        async function viewClient(clientId) {
+            try {
+                window.open(`view-screen.html?clientId=${clientId}`, '_blank');
+            } catch (error) {
+                console.error('Error opening screen view:', error);
+                showNotification('Gagal membuka tampilan layar', 'error');
+            }
+        }
+
+        async function removeClient(clientId) {
+            const client = currentClientsList.find(c => (c.clientId || c.id) === clientId);
+            const clientName = client?.name || client?.hostname || clientId;
+
+            const confirmed = await showConfirmModal({
+                title: 'Hapus Komputer Client',
+                message: `Hapus komputer "${clientName}" dari daftar?`,
+                description: 'Komputer ini akan dihapus dari sistem cafe. Jika masih terhubung, komputer harus didaftarkan ulang.',
+                confirmText: 'Ya, Hapus Komputer',
+                confirmButtonClass: 'btn-danger',
+                iconClass: 'fa-trash-alt',
+                iconVariant: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`/api/clients/${clientId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showNotification('Komputer client berhasil dihapus', 'success');
+                    refreshClients();
+                } else {
+                    showNotification('Gagal menghapus komputer client', 'error');
+                }
+            } catch (error) {
+                showNotification('Error menghapus client', 'error');
+            }
+        }
+
+        async function lockClient(clientId) {
+            const client = currentClientsList.find(c => (c.clientId || c.id) === clientId);
+            const clientName = client?.name || client?.hostname || clientId;
+
+            const confirmed = await showConfirmModal({
+                title: 'Kunci Layar Komputer',
+                message: `Kunci layar komputer "${clientName}" sekarang?`,
+                description: 'Layar komputer client akan langsung menampilkan lockscreen dan input user diblokir.',
+                confirmText: 'Ya, Kunci Layar',
+                confirmButtonClass: 'btn-warning',
+                iconClass: 'fa-lock',
+                iconVariant: 'warning'
+            });
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`/api/admin/clients/${clientId}/lock`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showNotification(`Komputer "${clientName}" berhasil dikunci`, 'success');
+                    refreshClients();
+                } else {
+                    showNotification('Gagal mengunci komputer client', 'error');
+                }
+            } catch (error) {
+                showNotification('Error mengunci client', 'error');
+            }
+        }
+
+        async function unlockClient(clientId) {
+            const client = currentClientsList.find(c => (c.clientId || c.id) === clientId);
+            const clientName = client?.name || client?.hostname || clientId;
+
+            const confirmed = await showConfirmModal({
+                title: 'Buka Kunci Layar Komputer',
+                message: `Buka kunci layar komputer "${clientName}"?`,
+                description: 'Layar komputer client akan kembali terbuka dan dapat digunakan pengguna.',
+                confirmText: 'Ya, Buka Kunci',
+                confirmButtonClass: 'btn-success',
+                iconClass: 'fa-unlock',
+                iconVariant: 'success'
+            });
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`/api/admin/clients/${clientId}/unlock`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showNotification(`Kunci komputer "${clientName}" berhasil dibuka`, 'success');
+                    refreshClients();
+                } else {
+                    showNotification('Gagal membuka kunci client', 'error');
+                }
+            } catch (error) {
+                showNotification('Error membuka kunci client', 'error');
+            }
+        }
+
+        async function restartAllActiveClients() {
+            let clients = currentClientsList;
+            if (!clients || clients.length === 0) {
+                try {
+                    const res = await fetch('/api/admin/clients');
+                    if (res.ok) {
+                        const data = await res.json();
+                        clients = Array.isArray(data) ? data : [];
+                    }
+                } catch (e) {
+                    console.warn('Could not fetch fresh clients list:', e);
+                }
+            }
+
+            const activeClients = (clients || []).filter(c => c.isOnline === true || c.isOnlineComputed || c.status === 1 || c.status === 2 || (c.statusText && c.statusText.toLowerCase() === 'nyala'));
+
+            if (activeClients.length === 0) {
+                showNotification('Tidak ada komputer yang sedang aktif / online.', 'warning');
+                return;
+            }
+
+            const clientNames = activeClients.map(c => c.name || `PC #${c.id}`).join(', ');
+            const confirmed = await showConfirmModal({
+                title: 'Konfirmasi Mulai Ulang Semua Komputer',
+                message: `Apakah Anda yakin ingin <strong>MEMUAT ULANG (RESTART) SEMUA PC AKTIF</strong> (${activeClients.length} komputer) sekarang?`,
+                description: `Komputer yang akan di-restart: ${clientNames}. Komputer client akan langsung reboot / restart otomatis.`,
+                confirmText: 'Ya, Restart Semua PC',
+                confirmButtonClass: 'btn-warning',
+                iconClass: 'fa-rotate',
+                iconVariant: 'warning'
+            });
+            if (!confirmed) return;
+
+            try {
+                // 1. Panggil endpoint batch di server
+                await fetch('/api/admin/clients/restart-all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                }).catch(() => null);
+
+                // 2. Kirim juga ke masing-masing client aktif sebagai redundansi
+                const promises = activeClients.map(c =>
+                    fetch(`/api/admin/clients/${c.clientId || c.id}/restart`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    }).catch(err => console.warn(`Error restarting client ${c.id}:`, err))
+                );
+                await Promise.allSettled(promises);
+
+                showNotification(`Perintah mulai ulang (restart) berhasil dikirim ke ${activeClients.length} komputer aktif.`, 'success');
+                setTimeout(refreshClients, 2000);
+            } catch (error) {
+                console.error('Error restarting all clients:', error);
+                showNotification('Gagal mengirim perintah mulai ulang ke semua PC.', 'error');
+            }
+        }
+
+        async function shutdownAllActiveClients() {
+            let clients = currentClientsList;
+            if (!clients || clients.length === 0) {
+                try {
+                    const res = await fetch('/api/admin/clients');
+                    if (res.ok) {
+                        const data = await res.json();
+                        clients = Array.isArray(data) ? data : [];
+                    }
+                } catch (e) {
+                    console.warn('Could not fetch fresh clients list:', e);
+                }
+            }
+
+            const activeClients = (clients || []).filter(c => c.isOnline === true || c.isOnlineComputed || c.status === 1 || c.status === 2 || (c.statusText && c.statusText.toLowerCase() === 'nyala'));
+
+            if (activeClients.length === 0) {
+                showNotification('Tidak ada komputer yang sedang aktif / online.', 'warning');
+                return;
+            }
+
+            const clientNames = activeClients.map(c => c.name || `PC #${c.id}`).join(', ');
+            const confirmed = await showConfirmModal({
+                title: 'Konfirmasi Matikan Semua Komputer',
+                message: `Apakah Anda yakin ingin <strong>MEMATIKAN SEMUA PC AKTIF</strong> (${activeClients.length} komputer) sekarang?`,
+                description: `Komputer yang akan dimatikan: ${clientNames}. Komputer client akan langsung shutdown otomatis. Pastikan pemustaka telah menyimpan pekerjaan mereka.`,
+                confirmText: 'Ya, Matikan Semua PC',
+                confirmButtonClass: 'btn-danger',
+                iconClass: 'fa-power-off',
+                iconVariant: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                // 1. Panggil endpoint batch di server
+                await fetch('/api/admin/clients/shutdown-all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                }).catch(() => null);
+
+                // 2. Kirim juga ke masing-masing client aktif sebagai redundansi
+                const promises = activeClients.map(c =>
+                    fetch(`/api/admin/clients/${c.clientId || c.id}/shutdown`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    }).catch(err => console.warn(`Error shutting down client ${c.id}:`, err))
+                );
+                await Promise.allSettled(promises);
+
+                showNotification(`Perintah matikan (shutdown) berhasil dikirim ke ${activeClients.length} komputer aktif.`, 'success');
+                setTimeout(refreshClients, 2000);
+            } catch (error) {
+                console.error('Error shutting down all clients:', error);
+                showNotification('Gagal mengirim perintah matikan ke semua PC.', 'error');
+            }
+        }
+
+        function viewSystemInfo(clientId) {
+            if (!clientId) {
+                window.location.href = 'system-info.html';
+                return;
+            }
+            window.location.href = `system-info.html?clientId=${clientId}`;
+        }
+
+        async function endSession(sessionId) {
+            const session = currentSessionsList.find(s => (s.sessionId || s.id) === sessionId);
+            const userName = session?.userName || session?.user?.username || session?.userId || 'Pengguna';
+            const clientName = session?.clientName || session?.client?.name || session?.clientId || '—';
+
+            const confirmed = await showConfirmModal({
+                title: 'Akhiri Sesi Pengguna',
+                message: `Akhiri sesi aktif untuk user "${userName}"?`,
+                description: `Sesi di komputer ${clientName} akan dihentikan dan layar komputer akan segera dikunci.`,
+                confirmText: 'Ya, Akhiri Sesi',
+                confirmButtonClass: 'btn-danger',
+                iconClass: 'fa-stop-circle',
+                iconVariant: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`/api/admin/sessions/${sessionId}/end`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showNotification('Sesi berhasil diakhiri', 'success');
+                    refreshSessions();
+                } else {
+                    showNotification('Failed to end session', 'error');
+                }
+            } catch (error) {
+                showNotification('Error ending session', 'error');
+            }
+        }
+
+        async function extendSession(sessionId) {
+            const session = currentSessionsList.find(s => (s.sessionId || s.id) === sessionId) || { sessionId };
+            const additionalMinutes = await showExtendSessionModal(session);
+            if (!additionalMinutes) return;
+
+            try {
+                const response = await fetch(`/api/admin/sessions/${sessionId}/extend`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ additionalMinutes })
+                });
+
+                if (!response.ok) throw new Error('Gagal menambah durasi sesi');
+
+                showNotification(`Durasi sesi berhasil ditambah ${additionalMinutes} menit`, 'success');
+                refreshSessions();
+            } catch (error) {
+                showNotification(error.message || 'Gagal menambah durasi sesi', 'error');
+            }
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            // Enhanced notification implementation with toast
+            console.log(`[${type.toUpperCase()}] ${message}`);
+
+            // Create toast notification element
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="fas ${getToastIcon(type)}"></i>
+                    <span>${message}</span>
+                    <button class="toast-close" onclick="this.parentElement.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            // Add to page
+            document.body.appendChild(toast);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+
+            // For error type, also show alert for immediate attention
+            if (type === 'error') {
+                console.error('Admin Error:', message);
+            }
+        }
+
+        function getToastIcon(type) {
+            const icons = {
+                'success': 'fa-check-circle',
+                'error': 'fa-exclamation-circle',
+                'warning': 'fa-exclamation-triangle',
+                'info': 'fa-info-circle',
+                'new': 'fa-shopping-cart',
+                'ready': 'fa-bell',
+                'cancelled': 'fa-times-circle'
+            };
+            return icons[type] || icons['info'];
+        }
+
+        // Auto-refresh
+        function startAutoRefresh() {
+            setInterval(() => {
+                if (currentSection === 'dashboard' ||
+                    currentSection === 'clients' ||
+                    currentSection === 'sessions') {
+                    if (currentSection === 'dashboard') {
+                        loadData();
+                    } else if (currentSection === 'clients') {
+                        loadClients();
+                        loadStats();
+                    } else if (currentSection === 'sessions') {
+                        loadSessions();
+                        loadStats();
+                    }
+                }
+            }, 5000); // Refresh every 5 seconds
+        }
+
+        // Legacy Functions for Compatibility
+        function showClients() {
+            showSection('clients');
+        }
+
+        function showSessions() {
+            showSection('sessions');
+        }
+
+        async function testLockScreen() {
+            const confirmed = await showConfirmModal({
+                title: 'Uji Coba Lock Screen',
+                message: 'Jalankan uji coba fungsionalitas Lock Screen?',
+                description: 'Sistem akan mengirimkan sinyal uji coba penguncian layar ke client terkait.',
+                confirmText: 'Ya, Uji Coba',
+                confirmButtonClass: 'btn-primary',
+                iconClass: 'fa-shield-alt',
+                iconVariant: 'info'
+            });
+            if (!confirmed) return;
+
+            try {
+                await fetch('/api/admin/test-lock', { method: 'POST' });
+                showNotification('Uji coba lock screen berhasil dikirim', 'info');
+            } catch (error) {
+                showNotification('Terjadi kesalahan saat menguji lock screen', 'error');
+            }
+        }
+
+        // Hindari popup bawaan browser "localhost says:"
+        window.alert = function(msg) {
+            showNotification(String(msg), 'info');
+        };
+
+    </script>
+    <script src="./admin-shell.js?v=13"></script>
+    <script src="./admin-id.js?v=1"></script>
+</body>
+</html>

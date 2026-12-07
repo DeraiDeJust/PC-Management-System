@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - PC Management System Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --danger-color: #ef4444;
+            --warning-color: #f97316;
+            --success-color: #22c55e;
+            --info-color: #3b82f6;
+
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .admin-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: rgba(79, 70, 229, 0.1);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary-color);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--header-height);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-title .breadcrumb {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Grid Layout */
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Metric Cards */
+        .metric-card {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .metric-card.primary {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .metric-card.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .metric-card.warning {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .metric-card.danger {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-card.primary .metric-value {
+            color: var(--primary-color);
+        }
+
+        .metric-card.success .metric-value {
+            color: var(--success-color);
+        }
+
+        .metric-card.warning .metric-value {
+            color: var(--warning-color);
+        }
+
+        .metric-card.danger .metric-value {
+            color: var(--danger-color);
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* Table Styles */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .report-table-container {
+            overflow-x: auto;
+        }
+
+        .session-details summary {
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .session-details-table {
+            min-width: 620px;
+        }
+
+        /* Badge Styles */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .badge-primary {
+            background: rgba(79, 70, 229, 0.12);
+            color: var(--primary-color);
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--info-color);
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--warning-color);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .badge-secondary {
+            background: rgba(100, 116, 139, 0.12);
+            color: var(--text-secondary);
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            margin: 1rem 0;
+        }
+
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Chart Toolbar & Type Switcher */
+        .chart-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            margin-top: 0.5rem;
+            gap: 0.5rem;
+        }
+
+        .chart-type-btn-group {
+            display: inline-flex;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .chart-type-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chart-type-btn:hover {
+            color: var(--text-primary);
+            background: rgba(79, 70, 229, 0.08);
+        }
+
+        .chart-type-btn.active {
+            background: var(--primary-color);
+            color: #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-empty-message {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        .chart-empty-message[hidden] {
+            display: none;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+          </style>
+    <link rel="stylesheet" href="./cafe-admin-theme.css?v=26">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+</head>
+<body data-theme="light">
+    <div class="admin-container">
+        <header class="brand-banner">
+            <div class="brand-mark" aria-hidden="true"><i class="fas fa-desktop"></i></div>
+            <div class="brand-copy">
+                <strong>PC MANAGEMENT SYSTEM</strong>
+                <span>Perpustakaan Daerah Tuban</span>
+            </div>
+        </header>
+        <!-- Mobile Navigation Toggle -->
+        <button class="nav-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-desktop"></i>
+                    <span>PC Management</span>
+                </div>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/index.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/user-management.html" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </a>
+                <a href="/admin/reports.html" class="nav-item active">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Client Management</div>
+                <a href="/admin/view-screen.html" class="nav-item">
+                    <i class="fas fa-desktop"></i>
+                    <span>View Screen</span>
+                </a>
+                <a href="/admin/system-info.html" class="nav-item">
+                    <i class="fas fa-info-circle"></i>
+                    <span>System Info</span>
+                </a>
+            </nav>
+
+            <nav class="nav-section" aria-label="Tentang">
+                <div class="nav-section-title">Tentang</div>
+                <a href="/admin/about.html?v=1" class="nav-item" data-nav-key="about">
+                    <i class="fas fa-code-branch" aria-hidden="true"></i>
+                    <span>Tentang Proyek</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-title">
+                    <div>
+                        <h1>Reports & Analytics</h1>
+                        <div class="breadcrumb">Admin / Reports</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div id="error-message" class="alert alert-danger" style="display: none;"></div>
+
+                <!-- Date Range Filters Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-filter"></i>
+                            Report Filters
+                        </h3>
+                    </div>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label for="startDate">Start Date</label>
+                            <input type="date" class="form-control" id="startDate" value="">
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">End Date</label>
+                            <input type="date" class="form-control" id="endDate" value="">
+                        </div>
+                        <div class="form-group">
+                            <label for="reportType">Report Type</label>
+                            <select class="form-control" id="reportType">
+                                <option value="overview">System Overview</option>
+                                <option value="users">User Usage</option>
+                                <option value="clients">Client Usage</option>
+                                <option value="user-computers">User &amp; Computer Usage</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-primary" onclick="generateReport()">
+                                <i class="fas fa-chart-line"></i>
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Overview -->
+                <div id="systemOverview" class="card">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+                        <h3 class="card-title">
+                            <i class="fas fa-chart-pie"></i>
+                            System Overview
+                        </h3>
+                        <div class="actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                            <button class="btn btn-secondary" onclick="refreshOverview()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                            <button class="btn btn-success" onclick="exportReport('overview', 'PDF')">
+                                <i class="fas fa-file-pdf"></i>
+                                Export PDF
+                            </button>
+                            <button class="btn btn-success" onclick="exportReport('overview', 'EXCEL')">
+                                <i class="fas fa-file-excel"></i>
+                                Export Excel
+                            </button>
+                        </div>
+                    </div>
+                    <div class="metrics-grid" id="overviewMetrics">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            Loading system overview...
+                        </div>
+                    </div>
+                    <div class="chart-toolbar">
+                        <div class="chart-type-btn-group" data-chart="overviewChart">
+                            <button type="button" class="chart-type-btn active" data-type="bar" onclick="switchChartType('overviewChart', 'bar')">
+                                <i class="fas fa-chart-bar"></i> Bar
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="line" onclick="switchChartType('overviewChart', 'line')">
+                                <i class="fas fa-chart-line"></i> Line
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="doughnut" onclick="switchChartType('overviewChart', 'doughnut')">
+                                <i class="fas fa-chart-pie"></i> Pie
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="overviewChart" role="img" aria-label="System overview metrics chart"></canvas>
+                        <p class="chart-empty-message" hidden>No overview data available.</p>
+                    </div>
+
+                    <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                        <h4 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-user-tag" style="color: var(--primary-color);"></i>
+                            Distribusi Profesi Pengguna
+                        </h4>
+                        <div class="chart-toolbar">
+                            <div class="chart-type-btn-group" data-chart="professionChart">
+                                <button type="button" class="chart-type-btn active" data-type="doughnut" onclick="switchChartType('professionChart', 'doughnut')">
+                                    <i class="fas fa-chart-pie"></i> Pie / Donut
+                                </button>
+                                <button type="button" class="chart-type-btn" data-type="bar" onclick="switchChartType('professionChart', 'bar')">
+                                    <i class="fas fa-chart-bar"></i> Bar
+                                </button>
+                                <button type="button" class="chart-type-btn" data-type="line" onclick="switchChartType('professionChart', 'line')">
+                                    <i class="fas fa-chart-line"></i> Line
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="height: 290px;">
+                            <canvas id="professionChart" role="img" aria-label="Distribusi Profesi Pengguna"></canvas>
+                            <p class="chart-empty-message" hidden>Tidak ada data profesi pengguna.</p>
+                        </div>
+                        <div class="report-table-container" style="margin-top: 1rem;">
+                            <table class="table" id="professionDistributionTable">
+                                <thead>
+                                    <tr>
+                                        <th>Profesi</th>
+                                        <th>Jumlah Pengguna</th>
+                                        <th>Persentase</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3" class="loading">Memuat data profesi...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Usage Report -->
+                <div id="userUsageReport" class="card" style="display: none;">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+                        <h3 class="card-title">
+                            <i class="fas fa-users"></i>
+                            User Usage Analysis
+                        </h3>
+                        <div class="actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                            <input type="text" class="form-control" id="userUsageFilterInput" placeholder="Filter user atau profesi..." style="width: 210px; font-size: 0.875rem;" oninput="applyUserUsageFilter()">
+                            <button class="btn btn-success" onclick="exportReport('user-usage', 'PDF')">
+                                <i class="fas fa-file-pdf"></i>
+                                Export PDF
+                            </button>
+                            <button class="btn btn-success" onclick="exportReport('user-usage', 'EXCEL')">
+                                <i class="fas fa-file-excel"></i>
+                                Export Excel
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-toolbar">
+                        <div class="chart-type-btn-group" data-chart="userUsageChart">
+                            <button type="button" class="chart-type-btn active" data-type="bar" onclick="switchChartType('userUsageChart', 'bar')">
+                                <i class="fas fa-chart-bar"></i> Bar
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="line" onclick="switchChartType('userUsageChart', 'line')">
+                                <i class="fas fa-chart-line"></i> Line
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="doughnut" onclick="switchChartType('userUsageChart', 'doughnut')">
+                                <i class="fas fa-chart-pie"></i> Pie
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="userUsageChart" role="img" aria-label="Usage by user chart"></canvas>
+                        <p class="chart-empty-message" hidden>No user usage data for the selected period.</p>
+                    </div>
+                    <table class="table" id="userUsageTable">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Profesi</th>
+                                <th>Sessions</th>
+                                <th>Total Minutes</th>
+                                <th>Avg Session</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="loading">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    Loading user usage data...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Client Usage Report -->
+                <div id="clientUsageReport" class="card" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-desktop"></i>
+                            Client Usage Analysis
+                        </h3>
+                        <div class="actions">
+                            <button class="btn btn-success" onclick="exportReport('client-usage', 'PDF')">
+                                <i class="fas fa-file-pdf"></i>
+                                Export PDF
+                            </button>
+                            <button class="btn btn-success" onclick="exportReport('client-usage', 'EXCEL')">
+                                <i class="fas fa-file-excel"></i>
+                                Export Excel
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-toolbar">
+                        <div class="chart-type-btn-group" data-chart="clientUsageChart">
+                            <button type="button" class="chart-type-btn active" data-type="bar" onclick="switchChartType('clientUsageChart', 'bar')">
+                                <i class="fas fa-chart-bar"></i> Bar
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="line" onclick="switchChartType('clientUsageChart', 'line')">
+                                <i class="fas fa-chart-line"></i> Line
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="doughnut" onclick="switchChartType('clientUsageChart', 'doughnut')">
+                                <i class="fas fa-chart-pie"></i> Pie
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="clientUsageChart" role="img" aria-label="Usage by computer chart"></canvas>
+                        <p class="chart-empty-message" hidden>No computer usage data for the selected period.</p>
+                    </div>
+                    <table class="table" id="clientUsageTable">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Status</th>
+                                <th>Sessions</th>
+                                <th>Usage (Hours)</th>
+                                <th>Utilization</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="loading">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    Loading client usage data...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="userComputerUsageReport" class="card" style="display: none;">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+                        <h3 class="card-title">
+                            <i class="fas fa-desktop"></i>
+                            Usage by User and Computer
+                        </h3>
+                        <div class="actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                            <input type="text" class="form-control" id="userComputerFilterInput" placeholder="Filter user, profesi, komputer..." style="width: 230px; font-size: 0.875rem;" oninput="applyUserComputerFilter()">
+                            <button class="btn btn-success" onclick="exportReport('user-computer-usage', 'PDF')">
+                                <i class="fas fa-file-pdf"></i>
+                                Export PDF
+                            </button>
+                            <button class="btn btn-success" onclick="exportReport('user-computer-usage', 'EXCEL')">
+                                <i class="fas fa-file-excel"></i>
+                                Export Excel
+                            </button>
+                        </div>
+                    </div>
+                    <div class="metrics-grid" id="userComputerUsageMetrics"></div>
+                    <div class="chart-toolbar">
+                        <div class="chart-type-btn-group" data-chart="userComputerUsageChart">
+                            <button type="button" class="chart-type-btn active" data-type="bar" onclick="switchChartType('userComputerUsageChart', 'bar')">
+                                <i class="fas fa-chart-bar"></i> Bar
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="line" onclick="switchChartType('userComputerUsageChart', 'line')">
+                                <i class="fas fa-chart-line"></i> Line
+                            </button>
+                            <button type="button" class="chart-type-btn" data-type="doughnut" onclick="switchChartType('userComputerUsageChart', 'doughnut')">
+                                <i class="fas fa-chart-pie"></i> Pie
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="userComputerUsageChart" role="img" aria-label="Usage by user and computer chart"></canvas>
+                        <p class="chart-empty-message" hidden>No usage data for the selected period.</p>
+                    </div>
+                    <div class="report-table-container">
+                        <table class="table" id="userComputerUsageTable">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Profesi</th>
+                                    <th>Computer</th>
+                                    <th>Sessions</th>
+                                    <th>Total Usage</th>
+                                    <th>Average Duration</th>
+                                    <th>Last Activity</th>
+                                    <th>Session Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="9" class="loading">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        Loading user-computer usage data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Set default dates (last 30 days) using WIB calendar dates.
+        const endDate = new Date();
+        const startDate = new Date(endDate.getTime());
+        startDate.setUTCDate(startDate.getUTCDate() - 30);
+
+        document.getElementById('startDate').value = getWibDateInputValue(startDate);
+        document.getElementById('endDate').value = getWibDateInputValue(endDate);
+
+        let currentReport = 'overview';
+        const API_BASE = '/api/reports';
+        const reportCharts = new Map();
+        const chartDataRegistry = new Map();
+        const reportChartPalette = [
+            '#2f6796', '#3a8b70', '#c58732', '#b94b48', '#397ca7', '#718096',
+            '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'
+        ];
+
+        function switchChartType(canvasId, newType) {
+            const cached = chartDataRegistry.get(canvasId);
+            if (!cached) return;
+            cached.currentType = newType;
+            renderUsageChart(canvasId, cached.labels, cached.values, cached.datasetLabel, cached.unit, newType);
+        }
+
+        function getWibDateInputValue(date) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Jakarta',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(date);
+            const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+            return `${values.year}-${values.month}-${values.day}`;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSystemOverview();
+            initializeTheme();
+        });
+
+        // Theme Management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+            updateReportChartTheme();
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        // Sidebar Management
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            const sidebar = document.getElementById('sidebar');
+            const navToggle = document.querySelector('.nav-toggle');
+
+            if (window.innerWidth <= 1024 &&
+                !sidebar.contains(e.target) &&
+                !navToggle.contains(e.target) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        async function loadSystemOverview() {
+            try {
+                const response = await fetch(`${API_BASE}/system-overview`);
+                if (!response.ok) throw new Error('Failed to load system overview');
+
+                const data = await response.json();
+                displaySystemOverview(data);
+            } catch (error) {
+                showError('Failed to load system overview: ' + error.message);
+            }
+        }
+
+        function displaySystemOverview(data) {
+            const container = document.getElementById('overviewMetrics');
+            container.innerHTML = `
+                <div class="metric-card primary">
+                    <div class="metric-value">
+                        <i class="fas fa-users"></i>
+                        ${data.totalUsers}
+                    </div>
+                    <div class="metric-label">Total Users</div>
+                </div>
+                <div class="metric-card success">
+                    <div class="metric-value">
+                        <i class="fas fa-user-check"></i>
+                        ${data.activeUsers}
+                    </div>
+                    <div class="metric-label">Active Users</div>
+                </div>
+                <div class="metric-card primary">
+                    <div class="metric-value">
+                        <i class="fas fa-desktop"></i>
+                        ${data.totalClients}
+                    </div>
+                    <div class="metric-label">Total Clients</div>
+                </div>
+                <div class="metric-card success">
+                    <div class="metric-value">
+                        <i class="fas fa-play-circle"></i>
+                        ${data.activeSessions}
+                    </div>
+                    <div class="metric-label">Active Sessions</div>
+                </div>
+            `;
+
+            renderUsageChart(
+                'overviewChart',
+                ['Total users', 'Active users', 'Total computers', 'Active computers', 'Active sessions'],
+                [data.totalUsers, data.activeUsers, data.totalClients, data.activeClients, data.activeSessions],
+                'Count',
+                'items'
+            );
+
+            if (data.professionDistribution && data.professionDistribution.length > 0) {
+                renderUsageChart(
+                    'professionChart',
+                    data.professionDistribution.map(p => p.profession),
+                    data.professionDistribution.map(p => p.count),
+                    'Pengguna',
+                    'orang',
+                    'doughnut'
+                );
+                const profTbody = document.querySelector('#professionDistributionTable tbody');
+                if (profTbody) {
+                    profTbody.innerHTML = data.professionDistribution.map(p => `
+                        <tr>
+                            <td><span class="badge badge-primary">${escapeReportText(p.profession)}</span></td>
+                            <td>${p.count} orang</td>
+                            <td>${p.percentage.toFixed(1)}%</td>
+                        </tr>
+                    `).join('');
+                }
+            } else {
+                const profTbody = document.querySelector('#professionDistributionTable tbody');
+                if (profTbody) {
+                    profTbody.innerHTML = '<tr><td colspan="3" class="text-center">Belum ada data profesi pengguna.</td></tr>';
+                }
+                renderUsageChart('professionChart', [], [], 'Pengguna', 'orang', 'doughnut');
+            }
+        }
+
+        function renderUsageChart(canvasId, labels, values, datasetLabel, unit, preferredType) {
+            const canvas = document.getElementById(canvasId);
+            const container = canvas?.closest('.chart-container');
+            const emptyMessage = container?.querySelector('.chart-empty-message');
+            if (!canvas || !container || !emptyMessage || typeof Chart === 'undefined') return;
+
+            const existingMeta = chartDataRegistry.get(canvasId);
+            const chartType = preferredType || existingMeta?.currentType || (canvasId === 'professionChart' ? 'doughnut' : 'bar');
+
+            chartDataRegistry.set(canvasId, {
+                labels,
+                values,
+                datasetLabel,
+                unit,
+                currentType: chartType
+            });
+
+            // Update toolbar button states
+            const btnGroup = document.querySelector(`.chart-type-btn-group[data-chart="${canvasId}"]`);
+            if (btnGroup) {
+                btnGroup.querySelectorAll('.chart-type-btn').forEach(btn => {
+                    const btnType = btn.getAttribute('data-type');
+                    btn.classList.toggle('active', btnType === chartType);
+                });
+            }
+
+            reportCharts.get(canvasId)?.destroy();
+            reportCharts.delete(canvasId);
+
+            if (labels.length === 0) {
+                canvas.hidden = true;
+                emptyMessage.hidden = false;
+                return;
+            }
+
+            canvas.hidden = false;
+            emptyMessage.hidden = true;
+
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            const styles = getComputedStyle(document.body);
+            const textColor = styles.getPropertyValue('--text-secondary').trim() || (isDark ? '#94a3b8' : '#64748b');
+            const gridColor = styles.getPropertyValue('--border-color').trim() || (isDark ? '#334155' : '#e2e8f0');
+            const doughnutBorderColor = isDark ? '#1e293b' : '#ffffff';
+
+            let chartConfig;
+
+            if (chartType === 'doughnut' || chartType === 'pie') {
+                const total = values.reduce((acc, v) => acc + (Number(v) || 0), 0);
+                chartConfig = {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: datasetLabel,
+                            data: values,
+                            backgroundColor: labels.map((_, index) => reportChartPalette[index % reportChartPalette.length]),
+                            borderColor: doughnutBorderColor,
+                            borderWidth: 2,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '58%',
+                        animation: { duration: 350 },
+                        layout: {
+                            padding: { top: 8, bottom: 8, left: 8, right: 8 }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom',
+                                labels: {
+                                    color: textColor,
+                                    boxWidth: 12,
+                                    padding: 10,
+                                    font: { size: 11, family: 'inherit' }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: context => {
+                                        const raw = Number(context.raw) || 0;
+                                        const pct = total > 0 ? ((raw / total) * 100).toFixed(1) : '0';
+                                        return ` ${context.label || ''}: ${raw.toLocaleString()} ${unit} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            } else if (chartType === 'line') {
+                chartConfig = {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: datasetLabel,
+                            data: values,
+                            borderColor: '#2f6796',
+                            backgroundColor: 'rgba(47, 103, 150, 0.15)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 2.5,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#2f6796',
+                            pointBorderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 350 },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: context => `${datasetLabel}: ${Number(context.parsed.y ?? context.raw).toLocaleString()} ${unit}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: gridColor },
+                                ticks: { color: textColor }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: gridColor },
+                                ticks: { color: textColor },
+                                title: { display: true, text: unit, color: textColor }
+                            }
+                        }
+                    }
+                };
+            } else {
+                // Default: bar (horizontal)
+                chartConfig = {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: datasetLabel,
+                            data: values,
+                            backgroundColor: labels.map((_, index) => reportChartPalette[index % reportChartPalette.length]),
+                            borderRadius: 4,
+                            maxBarThickness: 32
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 350 },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: context => `${datasetLabel}: ${Number(context.parsed.x ?? context.raw).toLocaleString()} ${unit}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: { color: gridColor },
+                                ticks: { color: textColor },
+                                title: { display: true, text: unit, color: textColor }
+                            },
+                            y: {
+                                grid: { display: false },
+                                ticks: { color: textColor }
+                            }
+                        }
+                    }
+                };
+            }
+
+            const chart = new Chart(canvas, chartConfig);
+            reportCharts.set(canvasId, chart);
+        }
+
+        function updateReportChartTheme() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            const styles = getComputedStyle(document.body);
+            const textColor = styles.getPropertyValue('--text-secondary').trim() || (isDark ? '#94a3b8' : '#64748b');
+            const gridColor = styles.getPropertyValue('--border-color').trim() || (isDark ? '#334155' : '#e2e8f0');
+            const doughnutBorderColor = isDark ? '#1e293b' : '#ffffff';
+
+            reportCharts.forEach(chart => {
+                if (chart.options.scales) {
+                    for (const scale of Object.values(chart.options.scales)) {
+                        if (scale.ticks) scale.ticks.color = textColor;
+                        if (scale.grid) scale.grid.color = gridColor;
+                        if (scale.title) scale.title.color = textColor;
+                    }
+                }
+                if (chart.options.plugins?.legend?.labels) {
+                    chart.options.plugins.legend.labels.color = textColor;
+                }
+                if (chart.config.type === 'doughnut' || chart.config.type === 'pie') {
+                    chart.data.datasets.forEach(ds => {
+                        ds.borderColor = doughnutBorderColor;
+                    });
+                }
+                chart.update('none');
+            });
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            if (!startDate || !endDate) {
+                showError('Please select both start and end dates');
+                return;
+            }
+
+            if (startDate > endDate) {
+                showError('Start date must be before or equal to end date');
+                return;
+            }
+
+            hideAllReports();
+            currentReport = reportType;
+
+            switch (reportType) {
+                case 'overview':
+                    document.getElementById('systemOverview').style.display = 'block';
+                    loadSystemOverview();
+                    break;
+                case 'users':
+                    document.getElementById('userUsageReport').style.display = 'block';
+                    loadUserUsageReport(startDate, endDate);
+                    break;
+                case 'clients':
+                    document.getElementById('clientUsageReport').style.display = 'block';
+                    loadClientUsageReport(startDate, endDate);
+                    break;
+                case 'user-computers':
+                    document.getElementById('userComputerUsageReport').style.display = 'block';
+                    loadUserComputerUsageReport(startDate, endDate);
+                    break;
+            }
+        }
+
+        let rawUserComputerData = [];
+        async function loadUserComputerUsageReport(startDate, endDate) {
+            try {
+                const response = await fetch(`${API_BASE}/user-computer-usage?startDate=${startDate}&endDate=${endDate}`);
+                if (!response.ok) throw new Error('Failed to load user-computer usage report');
+
+                rawUserComputerData = await response.json();
+                const filterInput = document.getElementById('userComputerFilterInput');
+                if (filterInput) filterInput.value = '';
+                displayUserComputerUsageReport(rawUserComputerData);
+            } catch (error) {
+                showError('Failed to load user-computer usage report: ' + error.message);
+            }
+        }
+
+        function applyUserComputerFilter() {
+            const query = (document.getElementById('userComputerFilterInput')?.value || '').toLowerCase().trim();
+            if (!query) {
+                displayUserComputerUsageReport(rawUserComputerData);
+                return;
+            }
+            const filtered = rawUserComputerData.filter(item =>
+                (item.username && item.username.toLowerCase().includes(query)) ||
+                (item.email && item.email.toLowerCase().includes(query)) ||
+                (item.profession && item.profession.toLowerCase().includes(query)) ||
+                (item.clientName && item.clientName.toLowerCase().includes(query))
+            );
+            displayUserComputerUsageReport(filtered, false);
+        }
+
+        function displayUserComputerUsageReport(data, updateChart = true) {
+            const metrics = document.getElementById('userComputerUsageMetrics');
+            const tbody = document.querySelector('#userComputerUsageTable tbody');
+            const totalSessions = data.reduce((total, item) => total + item.totalSessions, 0);
+            const totalMinutes = data.reduce((total, item) => total + item.totalUsageMinutes, 0);
+            const users = new Set(data.map(item => item.userId ?? `guest:${item.username}`));
+            const computers = new Set(data.map(item => item.clientId));
+
+            if (updateChart) {
+                const chartItems = data
+                    .slice()
+                    .sort((left, right) => right.totalUsageMinutes - left.totalUsageMinutes)
+                    .slice(0, 10);
+                renderUsageChart(
+                    'userComputerUsageChart',
+                    chartItems.map(item => `${item.username || 'Guest'} / ${item.clientName || 'Unknown'}`),
+                    chartItems.map(item => Math.round(item.totalUsageMinutes / 60 * 10) / 10),
+                    'Usage',
+                    'hours'
+                );
+            }
+
+            metrics.innerHTML = `
+                <div class="metric-card primary"><div class="metric-value">${users.size}</div><div class="metric-label">Users</div></div>
+                <div class="metric-card success"><div class="metric-value">${computers.size}</div><div class="metric-label">Computers Used</div></div>
+                <div class="metric-card warning"><div class="metric-value">${totalSessions}</div><div class="metric-label">Total Sessions</div></div>
+                <div class="metric-card primary"><div class="metric-value">${formatUsageDuration(totalMinutes)}</div><div class="metric-label">Total Usage</div></div>
+            `;
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center">No usage records found for the selected period</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td>${escapeReportText(item.username || 'Guest')}</td>
+                    <td>${escapeReportText(item.email || '—')}</td>
+                    <td><span class="badge badge-primary">${escapeReportText(item.profession || '—')}</span></td>
+                    <td>${escapeReportText(item.clientName || 'Unknown')}</td>
+                    <td>${item.totalSessions}</td>
+                    <td>${formatUsageDuration(item.totalUsageMinutes)}</td>
+                    <td>${formatUsageDuration(item.averageSessionMinutes)}</td>
+                    <td>${formatTimestampWib(item.lastActivity)}</td>
+                    <td>
+                        <details class="session-details">
+                            <summary>${item.sessions.length} sessions</summary>
+                            <div class="report-table-container">
+                                <table class="table session-details-table">
+                                    <thead><tr><th>Start Time (WIB)</th><th>End Time (WIB)</th><th>Duration</th><th>Status</th></tr></thead>
+                                    <tbody>${item.sessions.map(session => `
+                                        <tr>
+                                            <td>${formatTimestampWib(session.startTime)}</td>
+                                            <td>${session.endTime ? formatTimestampWib(session.endTime) : 'In Progress'}</td>
+                                            <td>${formatUsageDuration(session.durationMinutes)}</td>
+                                            <td>${escapeReportText(session.status)}</td>
+                                        </tr>
+                                    `).join('')}</tbody>
+                                </table>
+                            </div>
+                        </details>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function formatUsageDuration(value) {
+            const totalMinutes = Math.max(0, Math.round(Number(value) || 0));
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            if (hours === 0) return `${minutes} menit`;
+            return minutes === 0 ? `${hours} jam` : `${hours} jam ${minutes} menit`;
+        }
+
+        function formatTimestampWib(value) {
+            if (!value) return '—';
+            const timestamp = String(value);
+            const hasTimeZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
+            const date = new Date(hasTimeZone ? timestamp : `${timestamp}Z`);
+            if (Number.isNaN(date.getTime())) return '—';
+
+            const formatted = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                hourCycle: 'h23'
+            }).format(date);
+            return `${formatted} WIB`;
+        }
+
+        function escapeReportText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        let rawUserUsageData = [];
+        async function loadUserUsageReport(startDate, endDate) {
+            try {
+                const response = await fetch(`${API_BASE}/user-usage?startDate=${startDate}&endDate=${endDate}`);
+                if (!response.ok) throw new Error('Failed to load user usage report');
+
+                rawUserUsageData = await response.json();
+                const filterInput = document.getElementById('userUsageFilterInput');
+                if (filterInput) filterInput.value = '';
+                displayUserUsageReport(rawUserUsageData);
+            } catch (error) {
+                showError('Failed to load user usage report: ' + error.message);
+            }
+        }
+
+        function applyUserUsageFilter() {
+            const query = (document.getElementById('userUsageFilterInput')?.value || '').toLowerCase().trim();
+            if (!query) {
+                displayUserUsageReport(rawUserUsageData);
+                return;
+            }
+            const filtered = rawUserUsageData.filter(user =>
+                (user.username && user.username.toLowerCase().includes(query)) ||
+                (user.email && user.email.toLowerCase().includes(query)) ||
+                (user.profession && user.profession.toLowerCase().includes(query))
+            );
+            displayUserUsageReport(filtered, false);
+        }
+
+        function displayUserUsageReport(data, updateChart = true) {
+            const tbody = document.querySelector('#userUsageTable tbody');
+            if (updateChart) {
+                const chartItems = data
+                    .slice()
+                    .sort((left, right) => right.totalUsageMinutes - left.totalUsageMinutes)
+                    .slice(0, 10);
+                renderUsageChart(
+                    'userUsageChart',
+                    chartItems.map(user => user.username),
+                    chartItems.map(user => Math.round(user.totalUsageMinutes)),
+                    'Usage',
+                    'minutes'
+                );
+            }
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">No user usage data found for the selected period</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(user => `
+                <tr>
+                    <td>${escapeReportText(user.username)}</td>
+                    <td>${escapeReportText(user.email || '—')}</td>
+                    <td><span class="badge badge-info">${escapeReportText(user.profession || '—')}</span></td>
+                    <td>${user.totalSessions}</td>
+                    <td>${Math.round(user.totalUsageMinutes)}</td>
+                    <td>${Math.round(user.averageSessionDuration)}m</td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadClientUsageReport(startDate, endDate) {
+            try {
+                const response = await fetch(`${API_BASE}/client-usage?startDate=${startDate}&endDate=${endDate}`);
+                if (!response.ok) throw new Error('Failed to load client usage report');
+
+                const data = await response.json();
+                displayClientUsageReport(data);
+            } catch (error) {
+                showError('Failed to load client usage report: ' + error.message);
+            }
+        }
+
+        function displayClientUsageReport(data) {
+            const tbody = document.querySelector('#clientUsageTable tbody');
+            const chartItems = data
+                .slice()
+                .sort((left, right) => right.totalUsageMinutes - left.totalUsageMinutes)
+                .slice(0, 10);
+            renderUsageChart(
+                'clientUsageChart',
+                chartItems.map(client => client.clientName),
+                chartItems.map(client => Math.round(client.totalUsageMinutes / 60 * 10) / 10),
+                'Usage',
+                'hours'
+            );
+            tbody.innerHTML = data.map(client => `
+                <tr>
+                    <td>${client.clientName}</td>
+                    <td><span class="badge badge-${getStatusBadgeClass(client.status)}">${client.status}</span></td>
+                    <td>${client.totalSessions}</td>
+                    <td>${(client.totalUsageMinutes / 60).toFixed(1)}</td>
+                    <td>${client.utilizationPercentage.toFixed(1)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status.toLowerCase()) {
+                case 'active': return 'success';
+                case 'busy': return 'warning';
+                case 'offline': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        async function exportReport(reportType, format) {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/export/${reportType}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        startDate: startDate,
+                        endDate: endDate,
+                        format: format
+                    })
+                });
+
+                if (!response.ok) throw new Error('Failed to export report');
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const extension = format.toUpperCase() === 'EXCEL' ? 'xlsx' : format.toLowerCase();
+
+                // Extract filename from Content-Disposition header if present
+                const disposition = response.headers.get('Content-Disposition');
+                let filename = '';
+                if (disposition && disposition.includes('filename=')) {
+                    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                    const matches = filenameRegex.exec(disposition);
+                    if (matches != null && matches[1]) {
+                        filename = matches[1].replace(/['"]/g, '');
+                    }
+                }
+                if (!filename) {
+                    filename = (reportType === 'overview' || reportType === 'system-overview')
+                        ? `report-system-overview-${getWibDateInputValue(new Date())}.${extension}`
+                        : `report-${reportType}-${startDate}-to-${endDate}.${extension}`;
+                }
+
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+            } catch (error) {
+                showError('Failed to export report: ' + error.message);
+            }
+        }
+
+        function refreshOverview() {
+            loadSystemOverview();
+        }
+
+        function hideAllReports() {
+            document.getElementById('systemOverview').style.display = 'none';
+            document.getElementById('userUsageReport').style.display = 'none';
+            document.getElementById('clientUsageReport').style.display = 'none';
+            document.getElementById('userComputerUsageReport').style.display = 'none';
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('error-message');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+    <script src="./admin-shell.js?v=12"></script>
+    <script src="./admin-id.js?v=2"></script>
+</body>
+</html>
